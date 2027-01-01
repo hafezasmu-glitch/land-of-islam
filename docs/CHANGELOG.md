@@ -5,6 +5,8 @@ All entries are additive/non-destructive unless explicitly noted (see
 upgrade's own testing).
 
 ## Visitor accounts (1 January 2027)
+- Privacy policy and terms at `/privacy` and `/terms` (`assets/js/legal.js`). Update them when the site starts to store or send something else.
+- Without `WHATSAPP_NUMBER`, the contact form saves the message in `content_reports` (content_type `contact`).
 - The site is connected to its own Supabase project. Error reports are stored there.
 - Bookmarks, notes, quiz results, badges, streak, last-read surah, 99 Names, tasbih and the Ramadan planner follow the account (`assets/js/sync.js`, table `user_items`, which replaces the unused tables of the old 0002 to 0004 migrations).
 - Sign-in appears once Google is on in Supabase, or email with custom SMTP. Visitors can delete their account.

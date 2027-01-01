@@ -18,6 +18,7 @@ fs.mkdirSync(out, { recursive: true });
 
 // One HTML file per page: same markup, with that page's address, title and visible sections.
 const routes = require('../assets/js/routes.js');
+const legal = require('../assets/js/legal.js');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').split(DEFAULT_URL).join(site);
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const put = (s, re, v) => { if (!re.test(s)) throw new Error('Not found in index.html: ' + re); return s.replace(re, v); };
@@ -30,6 +31,7 @@ function page(id) {
   p = put(p, /(<meta property="og:url" content=")[^"]*/, '$1' + url);
   ['property="og:title"', 'name="twitter:title"'].forEach((k) => { p = put(p, new RegExp('(<meta ' + k + ' content=")[^"]*'), '$1' + title); });
   ['property="og:description"', 'name="twitter:description"'].forEach((k) => { p = put(p, new RegExp('(<meta ' + k + ' content=")[^"]*'), '$1' + desc); });
+  if (id === 'privacy' || id === 'terms') p = put(p, new RegExp('<div id="' + id + 'Root">'), (m) => m + legal.html(id, 0));
   return put(p, /<body /, '<body data-page="' + id + '" ');
 }
 Object.keys(routes).forEach((id) => fs.writeFileSync(path.join(out, (id === 'home' ? 'index' : id) + '.html'), page(id)));

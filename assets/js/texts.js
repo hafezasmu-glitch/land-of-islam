@@ -25,3 +25,5 @@ LOI.addText({
   home_all_articles: ['সব নিবন্ধ দেখুন', 'See all articles', 'كل المقالات']
 });
 if (document.body.hasAttribute('data-missing')) setTimeout(function () { showToast(LOI.pick('এই পাতাটি পাওয়া যায়নি। হোমপেজ দেখানো হচ্ছে।', 'That page was not found. Showing the home page.', 'الصفحة غير موجودة. هذه الصفحة الرئيسية.')); }, 1200);
+// Until a WhatsApp number is set, the contact form sends to the site's own database.
+if (!WHATSAPP_NUMBER) LOI.addText({ contact_wa_hint: ['আপনার নাম, ইমেইল ও বার্তা আমাদের কাছে জমা থাকবে, যাতে আমরা উত্তর দিতে পারি।', 'We keep your name, email and message so that we can answer.', 'نحتفظ باسمك وبريدك ورسالتك لنتمكن من الرد.'] });

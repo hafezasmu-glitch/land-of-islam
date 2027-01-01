@@ -18,6 +18,8 @@ var LOI_ROUTES = {
   zakat: { path: '/zakat', name: ['যাকাত ক্যালকুলেটর', 'Zakat calculator', 'حاسبة الزكاة'], title: ['যাকাত ক্যালকুলেটর', 'Zakat calculator', 'حاسبة الزكاة'], desc: 'সোনা, রুপা, নগদ টাকা ও ব্যবসার সম্পদ থেকে আপনার যাকাত হিসাব করুন।' },
   videos: { path: '/videos', name: ['ভিডিও', 'Videos', 'الفيديو'], title: ['ইসলামিক ভিডিও লাইব্রেরি', 'Islamic video library', 'مكتبة الفيديو'], desc: 'Land of Islam-এর ইসলামিক ভিডিও এক জায়গায়।' },
   about: { path: '/about', name: ['আমাদের সম্পর্কে', 'About', 'من نحن'], title: ['আমাদের সম্পর্কে', 'About us', 'من نحن'], desc: 'Land of Islam কী এবং কেন তৈরি করা হয়েছে।' },
-  contact: { path: '/contact', name: ['যোগাযোগ', 'Contact', 'اتصل بنا'], title: ['যোগাযোগ করুন', 'Contact us', 'اتصل بنا'], desc: 'মতামত, পরামর্শ বা ভুল সংশোধনের জন্য যোগাযোগ করুন।' }
+  contact: { path: '/contact', name: ['যোগাযোগ', 'Contact', 'اتصل بنا'], title: ['যোগাযোগ করুন', 'Contact us', 'اتصل بنا'], desc: 'মতামত, পরামর্শ বা ভুল সংশোধনের জন্য যোগাযোগ করুন।' },
+  privacy: { path: '/privacy', name: ['গোপনীয়তা নীতি', 'Privacy policy', 'سياسة الخصوصية'], title: ['গোপনীয়তা নীতি', 'Privacy policy', 'سياسة الخصوصية'], desc: 'Land of Islam কোন তথ্য রাখে, কেন রাখে এবং কীভাবে তা মুছে ফেলবেন।' },
+  terms: { path: '/terms', name: ['ব্যবহারের শর্ত', 'Terms of use', 'شروط الاستخدام'], title: ['ব্যবহারের শর্ত', 'Terms of use', 'شروط الاستخدام'], desc: 'Land of Islam ব্যবহারের সহজ শর্তাবলি।' }
 };
 if (typeof module !== 'undefined') module.exports = LOI_ROUTES;

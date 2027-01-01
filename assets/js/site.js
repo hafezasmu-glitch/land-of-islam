@@ -5469,15 +5469,21 @@ function sanitizeContactField(value){
     .trim();
 }
 
+// Without a WhatsApp number the message is kept in the site's database (content_reports).
+async function sendContactToSite(name,email,message){
+  const form=document.getElementById('contactForm'), btn=form.querySelector('button');
+  const say=(bn,en,ar)=>showToast(LANG==='bn'?bn:LANG==='ar'?ar:en);
+  btn.disabled=true;
+  try{
+    const session=await LOISupabase.getSession();
+    await LOISupabase.insertReport({ reporter_id:session?session.user.id:null, contact_email:email, content_type:'contact', report_type:'other', description:(name+'\n\n'+message).slice(0,5000), page_url:location.href });
+    form.reset();
+    say('আপনার বার্তা পৌঁছেছে। ধন্যবাদ।','Your message has been received. Thank you.','وصلتنا رسالتك. شكرًا لك.');
+  }catch(err){ say('বার্তা পাঠানো যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।','The message could not be sent. Please try again later.','تعذّر إرسال الرسالة. أعد المحاولة لاحقًا.'); }
+  btn.disabled=false;
+}
 function handleContactSubmit(e){
   e.preventDefault();
-
-  if(!WHATSAPP_NUMBER){
-    showToast(LANG==='bn' ? 'যোগাযোগের WhatsApp নম্বর এখনো যুক্ত করা হয়নি।'
-      : LANG==='ar' ? 'لم تتم إضافة رقم واتساب للتواصل بعد.'
-      : 'The WhatsApp contact number has not been added yet.');
-    return;
-  }
 
   // [WA-UPGRADE] Existing fields only — this form has Name, Email and
   // Message; no Phone/Subject inputs exist in the markup, so none are
@@ -5508,6 +5514,8 @@ function handleContactSubmit(e){
     msgEl && msgEl.focus();
     return;
   }
+
+  if(!WHATSAPP_NUMBER) return sendContactToSite(name,email,message);
 
   // [WA-UPGRADE] Build the beautifully formatted WhatsApp message from the
   // validated fields.
