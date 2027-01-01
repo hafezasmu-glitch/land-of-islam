@@ -1,0 +1,362 @@
+/* ============================================================
+   LAND OF ISLAM — PHASE-1 UPGRADE STYLESHEET
+   assets/css/upgrade.css
+
+   Additive only: every rule here targets NEW markup introduced by
+   the five approved upgrades. Nothing in the original inline
+   <style> block is overridden or duplicated. All colors/spacing
+   reuse the existing design tokens (--bg, --surface, --accent,
+   --border, --radius, --shadow, etc.) defined in index.html's
+   :root / [data-theme="light"] / [dir="rtl"] rules, so light/dark
+   theme and Arabic RTL continue to work automatically.
+   ============================================================ */
+
+/* ---------- Skip link (accessibility) ---------- */
+.loi-skip-link{
+  position:fixed;top:-60px;left:12px;z-index:5000;background:var(--accent);color:#141414;
+  font-weight:700;font-size:.85rem;padding:10px 18px;border-radius:10px;transition:top .2s ease;
+}
+.loi-skip-link:focus{top:12px;}
+
+/* ---------- Explore mega-menu (desktop nav) ---------- */
+.main-links .nav-btn{
+  font-size:.86rem;padding:9px 13px;border-radius:100px;color:var(--text-dim);
+  display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all .25s ease;position:relative;
+  background:transparent;border:none;font-family:inherit;cursor:pointer;
+}
+.main-links .nav-btn:hover,.main-links .nav-btn[aria-expanded="true"],.main-links .nav-btn.is-active{
+  color:var(--text);background:var(--surface);
+}
+@media(min-width:1101px) and (max-width:1749px){ .main-links .nav-btn span.nb-label{display:none;} }
+.nav-explore-wrap{position:relative;display:flex;align-items:center;}
+.explore-menu{
+  position:absolute;top:calc(100% + 12px);inset-inline-start:50%;transform:translateX(-50%);
+  width:min(560px,86vw);background:var(--bg-alt);border:1px solid var(--border);border-radius:16px;
+  box-shadow:var(--shadow);padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;
+  opacity:0;visibility:hidden;pointer-events:none;transform-origin:top center;
+  transition:opacity .2s ease,visibility .2s,transform .2s ease;z-index:2500;
+}
+[dir="rtl"] .explore-menu{transform:translateX(50%);}
+.explore-menu.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0);}
+[dir="rtl"] .explore-menu.open{transform:translateX(50%) translateY(0);}
+.explore-menu-group{padding:6px 0;}
+.explore-menu-heading{font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;color:var(--text-faint);margin:6px 4px 8px;font-weight:700;}
+.explore-menu a{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px;color:var(--text-dim);font-size:.86rem;}
+.explore-menu a:hover,.explore-menu a:focus-visible{background:var(--surface);color:var(--text);}
+.explore-menu a svg{flex:none;width:18px;height:18px;color:var(--accent);}
+@media(max-width:1100px){ .explore-menu{display:none !important;} }
+
+/* group headings reused inside the mobile drawer */
+#drawer .drawer-group-heading{
+  font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;color:var(--text-faint);
+  font-weight:700;margin:16px 6px 2px;padding-top:10px;border-top:1px solid var(--border);
+}
+#drawer .drawer-group-heading:first-of-type{border-top:none;margin-top:6px;}
+
+/* Nav auth button (Sign In / Dashboard) */
+.nav-auth-btn{
+  display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:100px;
+  background:var(--accent);color:#141414;font-weight:700;font-size:.84rem;white-space:nowrap;border:none;cursor:pointer;
+}
+.nav-auth-btn:hover{filter:brightness(1.06);transform:translateY(-1px);}
+.nav-auth-btn svg{width:16px;height:16px;}
+@media(max-width:1100px){ .main-links{display:none;} }
+/* Below 760px the mobile bottom nav (Dashboard/Sign-in tab) and the drawer
+   (Dashboard/Sign-in row, added by nav-upgrade.js) both already surface this
+   same action. Keeping the full text pill in the header too would add enough
+   width to push the existing hamburger/theme/offline icon-buttons off the
+   visible header row on narrow phones — a real regression, not a style
+   choice — so it is hidden here and only there. */
+@media(max-width:760px){ .nav-auth-btn{display:none;} }
+
+/* ---------- Mobile bottom navigation ---------- */
+.loi-bottom-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:1400;display:none;
+  background:color-mix(in srgb, var(--bg-alt) 94%, transparent);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+  justify-content:space-between;gap:2px;
+}
+.loi-bottom-nav a,.loi-bottom-nav button{
+  flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:6px 2px;border-radius:12px;color:var(--text-faint);font-size:.62rem;font-weight:600;background:transparent;border:none;font-family:inherit;
+  min-height:48px;
+}
+.loi-bottom-nav a.is-active,.loi-bottom-nav button.is-active{color:var(--accent);background:var(--surface);}
+.loi-bottom-nav svg{width:21px;height:21px;}
+@media(max-width:760px){
+  .loi-bottom-nav{display:flex;}
+  body{padding-bottom:calc(58px + env(safe-area-inset-bottom));}
+}
+
+/* ---------- Generic section framing reused by new homepage blocks ---------- */
+.loi-new-section{padding:52px 0;}
+.loi-new-section .container{max-width:1180px;}
+.loi-section-head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px;}
+.loi-section-title{font-size:clamp(1.3rem,2.4vw,1.7rem);font-weight:700;color:var(--text);margin:0;}
+.loi-section-sub{color:var(--text-faint);font-size:.88rem;margin-top:6px;max-width:64ch;line-height:1.6;}
+.loi-link-more{font-size:.82rem;font-weight:600;color:var(--accent);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+
+/* ---------- Continue Learning card ---------- */
+.loi-continue-card{
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 22px;border-radius:var(--radius);
+  background:linear-gradient(135deg,color-mix(in srgb, var(--accent) 12%, var(--surface)),var(--surface));
+  border:1px solid var(--border);
+}
+.loi-continue-icon{width:52px;height:52px;border-radius:14px;background:var(--surface-strong);display:flex;align-items:center;justify-content:center;flex:none;color:var(--accent);}
+.loi-continue-icon svg{width:26px;height:26px;}
+.loi-continue-body{flex:1;min-width:200px;}
+.loi-continue-title{font-weight:700;color:var(--text);font-size:.98rem;}
+.loi-continue-sub{color:var(--text-faint);font-size:.82rem;margin-top:3px;}
+.loi-continue-progress{width:100%;max-width:260px;height:6px;border-radius:100px;background:var(--surface-strong);overflow:hidden;margin-top:10px;}
+.loi-continue-progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--gold-300),var(--gold-600));}
+
+/* ---------- Learning path cards / grid ---------- */
+.loi-paths-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+.loi-path-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;
+  display:flex;flex-direction:column;gap:10px;transition:transform .25s ease,background .25s ease;cursor:pointer;text-align:start;
+}
+.loi-path-card:hover,.loi-path-card:focus-visible{background:var(--surface-strong);transform:translateY(-3px);}
+.loi-path-icon{width:44px;height:44px;border-radius:12px;background:var(--surface-strong);display:flex;align-items:center;justify-content:center;color:var(--accent);}
+.loi-path-icon svg{width:22px;height:22px;}
+.loi-path-title{font-weight:700;color:var(--text);font-size:.98rem;}
+.loi-path-desc{color:var(--text-faint);font-size:.8rem;line-height:1.55;flex:1;}
+.loi-path-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.7rem;color:var(--text-faint);}
+.loi-pill{padding:3px 10px;border-radius:100px;background:var(--surface-strong);font-weight:600;white-space:nowrap;}
+.loi-pill.lv-beginner{color:#5FAF82;}
+.loi-pill.lv-intermediate{color:#D98C4A;}
+.loi-pill.lv-advanced{color:#D65A5A;}
+.loi-path-progress-track{height:5px;border-radius:100px;background:var(--surface-strong);overflow:hidden;}
+.loi-path-progress-track > span{display:block;height:100%;background:linear-gradient(90deg,var(--gold-300),var(--gold-600));}
+
+/* ---------- Quran shortcut / Daily widget / Routine / Quiz challenge cards ---------- */
+.loi-widget-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+.loi-widget-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.loi-widget-card h3{display:flex;align-items:center;gap:9px;font-size:.98rem;margin:0 0 12px;color:var(--text);}
+.loi-widget-card h3 svg{width:19px;height:19px;color:var(--accent);flex:none;}
+.loi-daily-tabs{display:flex;gap:6px;margin-bottom:12px;}
+.loi-daily-tabs button{padding:6px 14px;border-radius:100px;font-size:.76rem;font-weight:600;background:var(--surface-strong);color:var(--text-faint);border:none;}
+.loi-daily-tabs button.active{background:var(--accent);color:#141414;}
+.loi-daily-body{font-size:.86rem;line-height:1.8;color:var(--text-dim);min-height:64px;}
+.loi-daily-body .ar{font-family:'Amiri','Scheherazade New',serif;font-size:1.2rem;line-height:2.1;color:var(--text);margin-bottom:8px;}
+.loi-routine-list{display:flex;flex-direction:column;gap:2px;}
+.loi-routine-item{display:flex;align-items:center;gap:11px;padding:9px 4px;border-bottom:1px solid var(--border);font-size:.86rem;}
+.loi-routine-item:last-child{border-bottom:none;}
+.loi-routine-item input[type="checkbox"]{width:19px;height:19px;accent-color:var(--accent);flex:none;}
+.loi-routine-item.done label{color:var(--text-faint);text-decoration:line-through;}
+.loi-quiz-challenge-card{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.loi-quiz-challenge-card .qc-body{flex:1;min-width:180px;}
+
+/* ---------- Popular lessons row / recent content list ---------- */
+.loi-lesson-mini-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+.loi-lesson-mini{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:start;cursor:pointer;}
+.loi-lesson-mini:hover{background:var(--surface-strong);}
+.loi-lesson-mini-title{font-size:.86rem;font-weight:600;color:var(--text);margin-bottom:4px;}
+.loi-lesson-mini-meta{font-size:.7rem;color:var(--text-faint);}
+.loi-recent-list{display:flex;flex-direction:column;gap:8px;}
+.loi-recent-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);}
+.loi-recent-item .ri-title{flex:1;font-size:.85rem;color:var(--text);}
+.loi-recent-item .ri-date{font-size:.7rem;color:var(--text-faint);white-space:nowrap;}
+.loi-subtle-notice{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--text-faint);padding:10px 14px;border-radius:12px;background:var(--surface);border:1px dashed var(--border);margin-top:14px;}
+.loi-subtle-notice svg{width:16px;height:16px;color:var(--accent);flex:none;}
+
+/* ================= LEARN HUB / COURSE / LESSON VIEWER (modal, mirrors #offlineModal) ================= */
+#learnModal,#dashboardModal,#authModal,#reportModal{
+  position:fixed;inset:0;z-index:3200;background:rgba(2,8,6,.8);backdrop-filter:blur(6px);
+  display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;opacity:0;visibility:hidden;transition:.3s;
+}
+#learnModal.open,#dashboardModal.open,#authModal.open,#reportModal.open{opacity:1;visibility:visible;}
+.loi-modal-panel{width:100%;max-width:760px;max-height:calc(100vh - 90px);overflow-y:auto;
+  background:var(--bg-alt);border:1px solid var(--border);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);
+  padding:26px;-webkit-overflow-scrolling:touch;}
+.loi-modal-panel.narrow{max-width:460px;}
+.loi-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px;}
+.loi-modal-head h3{font-size:1.15rem;margin:0;display:flex;align-items:center;gap:9px;}
+.loi-modal-close{flex:none;}
+@media(max-width:640px){ #learnModal,#dashboardModal,#authModal,#reportModal{padding:14px 8px;} .loi-modal-panel{padding:16px;max-height:calc(100vh - 28px);} }
+
+.loi-breadcrumb{display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--text-faint);margin-bottom:14px;flex-wrap:wrap;}
+.loi-breadcrumb button{color:var(--accent);font-weight:600;background:none;border:none;font-family:inherit;font-size:inherit;cursor:pointer;padding:0;}
+
+.loi-course-meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px;}
+.loi-course-block{margin-bottom:20px;}
+.loi-course-block h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);margin:0 0 10px;}
+.loi-outline-list{display:flex;flex-direction:column;gap:6px;}
+.loi-outline-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--border);text-align:start;width:100%;cursor:pointer;}
+.loi-outline-item[disabled]{opacity:.5;cursor:not-allowed;}
+.loi-outline-item .oi-icon{width:26px;height:26px;border-radius:50%;background:var(--surface-strong);display:flex;align-items:center;justify-content:center;flex:none;font-size:.7rem;font-weight:700;color:var(--text-faint);}
+.loi-outline-item.done .oi-icon{background:#5FAF82;color:#08130f;}
+.loi-outline-item .oi-title{flex:1;font-size:.85rem;color:var(--text);}
+.loi-outline-item .oi-dur{font-size:.7rem;color:var(--text-faint);white-space:nowrap;}
+
+.loi-lesson-body{font-size:.92rem;line-height:1.85;color:var(--text-dim);}
+.loi-lesson-body p{margin:0 0 12px;}
+.loi-evidence-card{background:var(--surface);border-inline-start:3px solid var(--accent);border-radius:0 12px 12px 0;padding:14px 16px;margin:12px 0;}
+[dir="rtl"] .loi-evidence-card{border-inline-start:3px solid var(--accent);border-radius:12px 0 0 12px;}
+.loi-evidence-card .ar{font-family:'Amiri','Scheherazade New',serif;font-size:1.15rem;line-height:2;margin-bottom:6px;}
+.loi-evidence-ref{font-size:.72rem;color:var(--accent);font-weight:700;margin-top:6px;}
+.loi-key-points{margin:0;padding-inline-start:20px;}
+.loi-key-points li{margin-bottom:6px;}
+.loi-lesson-nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);}
+.loi-lesson-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;}
+.loi-planned-banner{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:rgba(217,140,74,.1);border:1px solid rgba(217,140,74,.3);color:var(--text-dim);font-size:.82rem;line-height:1.6;}
+.loi-planned-banner svg{width:17px;height:17px;color:#D98C4A;flex:none;margin-top:1px;}
+.loi-lesson-note-box textarea{width:100%;min-height:80px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:inherit;resize:vertical;outline:none;}
+.loi-lesson-note-box textarea:focus{border-color:var(--accent);}
+
+/* ================= SOURCE VERIFICATION BADGE ================= */
+.loi-verify-badge{
+  display:inline-flex;align-items:center;gap:5px;font-size:.66rem;font-weight:700;letter-spacing:.02em;
+  padding:3px 9px 3px 7px;border-radius:100px;border:1px solid var(--border);background:var(--surface);color:var(--text-faint);
+  cursor:pointer;white-space:nowrap;vertical-align:middle;
+}
+.loi-verify-badge svg{width:11px;height:11px;flex:none;}
+.loi-verify-badge.vb-verified{color:#5FAF82;border-color:rgba(95,175,130,.35);}
+.loi-verify-badge.vb-scholar{color:var(--accent);border-color:rgba(201,162,75,.4);}
+.loi-verify-badge.vb-translation{color:#5B9BD5;border-color:rgba(91,155,213,.35);}
+.loi-verify-badge.vb-pending{color:var(--text-faint);}
+.loi-verify-badge.vb-correction{color:#D65A5A;border-color:rgba(214,90,90,.35);}
+.loi-verify-badge.vb-archived{opacity:.6;}
+.loi-verify-pop{
+  position:absolute;z-index:3400;width:min(300px,80vw);background:var(--bg-alt);border:1px solid var(--border);
+  border-radius:14px;box-shadow:var(--shadow);padding:16px;font-size:.78rem;line-height:1.6;color:var(--text-dim);
+  opacity:0;visibility:hidden;transform:translateY(4px);transition:.18s;
+}
+.loi-verify-pop.open{opacity:1;visibility:visible;transform:translateY(0);}
+.loi-verify-pop dt{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);margin-top:10px;}
+.loi-verify-pop dt:first-child{margin-top:0;}
+.loi-verify-pop dd{margin:2px 0 0;color:var(--text);}
+.loi-verify-pop .vp-report-btn{margin-top:12px;width:100%;}
+
+/* ---------- Report an Error modal ---------- */
+.loi-form-row{margin-bottom:14px;}
+.loi-form-row label{display:block;font-size:.78rem;font-weight:600;color:var(--text-dim);margin-bottom:6px;}
+.loi-form-row select,.loi-form-row input[type="text"],.loi-form-row input[type="email"],.loi-form-row input[type="password"],.loi-form-row textarea{
+  width:100%;padding:11px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);
+  font-family:inherit;font-size:.86rem;outline:none;
+}
+.loi-form-row select:focus,.loi-form-row input:focus,.loi-form-row textarea:focus{border-color:var(--accent);}
+.loi-form-row textarea{min-height:90px;resize:vertical;}
+.loi-form-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px;}
+
+/* ---------- Auth modal ---------- */
+.loi-auth-tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--surface-strong);padding:4px;border-radius:100px;}
+.loi-auth-tabs button{flex:1;padding:9px;border-radius:100px;font-size:.82rem;font-weight:700;color:var(--text-faint);background:transparent;border:none;}
+.loi-auth-tabs button.active{background:var(--accent);color:#141414;}
+.loi-auth-divider{display:flex;align-items:center;gap:10px;color:var(--text-faint);font-size:.74rem;margin:16px 0;}
+.loi-auth-divider::before,.loi-auth-divider::after{content:"";flex:1;height:1px;background:var(--border);}
+.loi-google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px;border-radius:100px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-weight:600;font-size:.86rem;}
+.loi-google-btn:hover{background:var(--surface-strong);}
+.loi-auth-note{font-size:.74rem;color:var(--text-faint);line-height:1.6;margin-top:14px;text-align:center;}
+.loi-auth-error{font-size:.78rem;color:#D65A5A;background:rgba(214,90,90,.1);border:1px solid rgba(214,90,90,.3);border-radius:10px;padding:9px 12px;margin-bottom:14px;display:none;}
+.loi-auth-error.show{display:block;}
+.loi-auth-success{font-size:.78rem;color:#5FAF82;background:rgba(95,175,130,.1);border:1px solid rgba(95,175,130,.3);border-radius:10px;padding:9px 12px;margin-bottom:14px;display:none;}
+.loi-auth-success.show{display:block;}
+
+/* ---------- Dashboard ---------- */
+.loi-dash-greeting{font-size:1.05rem;font-weight:700;margin-bottom:4px;}
+.loi-dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px;}
+.loi-dash-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;}
+.loi-dash-card h4{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--text-faint);margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;}
+.loi-dash-card h4 svg{width:15px;height:15px;color:var(--accent);}
+.loi-dash-stat{font-size:1.5rem;font-weight:700;color:var(--text);}
+.loi-dash-list{display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--text-dim);}
+.loi-dash-empty{color:var(--text-faint);font-size:.8rem;}
+.loi-xp-bar-track{height:8px;border-radius:100px;background:var(--surface-strong);overflow:hidden;margin-top:8px;}
+.loi-xp-bar-track > span{display:block;height:100%;background:linear-gradient(90deg,var(--gold-300),var(--gold-600));}
+
+/* ---------- Reader settings panel (Upgrade 5) ---------- */
+.loi-reader-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--border);}
+.loi-reader-toolbar .rt-btn{padding:7px 12px;border-radius:100px;font-size:.74rem;font-weight:600;background:var(--surface-strong);color:var(--text-dim);border:none;display:flex;align-items:center;gap:5px;}
+.loi-reader-toolbar .rt-btn.active{background:var(--accent);color:#141414;}
+.loi-reader-panel{display:none;flex-direction:column;gap:14px;padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--border);margin:10px 0;}
+.loi-reader-panel.open{display:flex;}
+.loi-reader-panel .rp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.82rem;flex-wrap:wrap;}
+.loi-reader-panel input[type="range"]{accent-color:var(--accent);flex:1;min-width:120px;}
+.loi-reader-panel select{padding:7px 10px;border-radius:10px;background:var(--surface-strong);border:1px solid var(--border);color:var(--text);font-family:inherit;}
+
+/* ---------- Hadith filter bar ---------- */
+.loi-hadith-filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;}
+.loi-hadith-filters select{padding:8px 12px;border-radius:100px;background:var(--surface);border:1px solid var(--border);color:var(--text-dim);font-size:.78rem;font-family:inherit;}
+
+/* ---------- Search enhancements ---------- */
+.loi-search-filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;}
+.loi-search-filters button{padding:6px 13px;border-radius:100px;font-size:.72rem;font-weight:600;background:var(--surface-strong);color:var(--text-faint);border:none;}
+.loi-search-filters button.active{background:var(--accent);color:#141414;}
+.loi-recent-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.loi-recent-chips button{padding:5px 12px;border-radius:100px;font-size:.72rem;background:var(--surface);border:1px solid var(--border);color:var(--text-dim);}
+.loi-search-clear-hist{font-size:.7rem;color:var(--text-faint);background:none;border:none;text-decoration:underline;padding:0;}
+.loi-search-result-type{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+mark.loi-hl{background:color-mix(in srgb, var(--accent) 45%, transparent);color:inherit;border-radius:3px;padding:0 1px;}
+.loi-search-offline-note{font-size:.76rem;color:var(--text-faint);padding:10px 14px;border-radius:10px;background:var(--surface);margin-bottom:10px;}
+
+/* ---------- Reduced motion respect for anything new ---------- */
+@media(prefers-reduced-motion:reduce){
+  .loi-path-card,.loi-verify-pop,.explore-menu,.nav-auth-btn{transition:none !important;}
+}
+
+/* ---------- Small screens: keep new grids to one column early ---------- */
+@media(max-width:480px){
+  .loi-paths-grid,.loi-widget-row,.loi-dash-grid,.loi-lesson-mini-row{grid-template-columns:1fr;}
+  .loi-continue-card{flex-direction:column;align-items:flex-start;}
+}
+
+/* ================= HADITH LIBRARY (six books) ================= */
+.hl-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px;}
+.hl-head-actions{display:flex;flex-wrap:wrap;gap:10px;}
+.hl-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.hl-book{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 18px 20px;border-radius:18px;text-align:center;cursor:pointer;color:var(--text);font-family:inherit;
+  background:var(--surface);border:1px solid var(--border);transition:transform .2s ease,border-color .2s ease;}
+.hl-book:hover{transform:translateY(-3px);border-color:var(--accent);}
+.hl-book-ar{font-size:1.75rem;line-height:1.7;color:var(--accent);}
+.hl-book-name{font-size:1.05rem;font-weight:700;}
+.hl-book-by{font-size:.82rem;color:var(--text-dim);}
+.hl-book-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:10px;font-size:.8rem;color:var(--text-dim);}
+.hl-picked{margin:44px 0 16px;}
+#hadithLibModal{position:fixed;inset:0;z-index:3150;background:rgba(2,8,6,.85);display:flex;justify-content:center;align-items:flex-start;padding:30px 16px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;}
+#hadithLibModal.open{opacity:1;visibility:visible;}
+.hl-panel{max-width:920px;height:calc(100vh - 60px);height:calc(100dvh - 60px);max-height:none;outline:none;padding-top:0;}
+.hl-modal-head{padding-top:22px;}
+.hl-modal-head .loi-breadcrumb{margin-bottom:4px;}
+.hl-modal-head h3{font-size:1.3rem;}
+.hl-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;}
+.hl-tools form{display:flex;gap:8px;}
+.hl-tools input:not([type=checkbox]){flex:1 1 180px;min-width:0;padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:16px;}
+#hlGoNum{flex:0 1 150px;}
+.hl-search small{flex-basis:100%;color:var(--text-dim);font-size:.78rem;}
+.hl-sticky{position:sticky;top:0;z-index:2;background:var(--bg-alt);padding:10px 0;}
+.hl-grow{flex:1;}
+.hl-check{display:flex;align-items:center;gap:6px;font-size:.88rem;min-height:44px;cursor:pointer;}
+.hl-chapters{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.hl-ch{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:52px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:inherit;text-align:start;cursor:pointer;}
+.hl-ch:hover{border-color:var(--accent);}
+.hl-ch-n{min-width:30px;color:var(--accent);font-weight:700;}
+.hl-ch-t{flex:1;font-size:.94rem;}
+.hl-ch-c{font-size:.76rem;color:var(--text-dim);white-space:nowrap;}
+.hl-card{padding:20px;border-radius:14px;background:var(--surface);border:1px solid var(--border);margin-bottom:14px;}
+.hl-card.hl-focus{border-color:var(--accent);}
+.hl-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px;}
+.hl-card-top .loi-verify-badge{margin-inline-start:auto;}
+.hl-arno{font-size:.78rem;color:var(--text-dim);}
+.hl-where{background:none;border:none;padding:4px 0;color:var(--accent);font:inherit;font-size:.82rem;cursor:pointer;text-align:start;}
+.hl-ar{font-size:1.45rem;line-height:2.15;text-align:right;overflow-wrap:anywhere;}
+.hl-tr{margin-top:14px;font-size:1rem;line-height:1.85;color:var(--text);text-align:left;overflow-wrap:anywhere;}
+.hl-missing,.hl-source{color:var(--text-dim);font-size:.82rem;font-family:inherit;}
+.hl-source{margin-top:18px;}
+.hl-grades{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:14px;font-size:.78rem;color:var(--text-dim);}
+.hl-grade{padding:3px 10px;border-radius:8px;border:1px solid var(--border);}
+.hl-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+.hl-actions button{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font:inherit;font-size:.84rem;cursor:pointer;}
+.hl-actions button:hover,.hl-actions button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);}
+.hl-message{text-align:center;padding:50px 10px;color:var(--text-dim);line-height:2.4;}
+.hl-more{display:block;margin:6px auto 0;}
+.hl-nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:10px;}
+@media(max-width:900px){ .hl-shelf{grid-template-columns:1fr 1fr;} }
+@media(max-width:640px){
+  .hl-shelf{gap:10px;} .hl-book{padding:18px 10px 14px;} .hl-book-ar{font-size:1.35rem;} .hl-book-name{font-size:.94rem;}
+  #hadithLibModal{padding:0;} .hl-panel{height:100vh;height:100dvh;border-radius:0;border:none;padding:0 14px 16px;}
+  .hl-chapters{grid-template-columns:1fr;} .hl-card{padding:16px 14px;} .hl-ar{font-size:1.3rem;}
+  .hl-tools form{flex:1 1 100%;} #hlGoNum{flex:1;}
+}
+@media(prefers-reduced-motion:reduce){ .hl-book,#hadithLibModal{transition:none;} }
+.hl-check input{appearance:auto;-webkit-appearance:auto;width:18px;height:18px;accent-color:var(--accent);opacity:1;position:static;}

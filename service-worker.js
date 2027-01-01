@@ -20,9 +20,14 @@
 
 /* Bump these version suffixes to force old caches to be replaced —
    NOT to delete unrelated caches, only caches this file itself owns. */
-const SHELL_CACHE = 'land-of-islam-shell-v1';
-const ASSET_CACHE = 'land-of-islam-assets-v1';
+const SHELL_CACHE = 'land-of-islam-shell-v2';
+const ASSET_CACHE = 'land-of-islam-assets-v2';
 const OWNED_CACHES = [SHELL_CACHE, ASSET_CACHE];
+// v1 -> v2: PHASE-1 UPGRADE added assets/css/upgrade.css and the
+// assets/js/*.js files below to the app shell. Bumping the cache name
+// (not just adding URLs) guarantees every existing installed PWA
+// discards its old shell cache on next activate and fetches the new
+// files, rather than silently keeping a stale shell forever.
 
 // Base scope this SW controls, e.g. "/" or "/some/subpath/" — derived at
 // runtime so this works whether the site is deployed at a domain root or
@@ -34,7 +39,15 @@ const SHELL_URLS = [
   'icons/icon-72.png', 'icons/icon-96.png', 'icons/icon-128.png', 'icons/icon-144.png',
   'icons/icon-152.png', 'icons/icon-192.png', 'icons/icon-384.png', 'icons/icon-512.png',
   'icons/icon-192-maskable.png', 'icons/icon-512-maskable.png', 'icons/apple-touch-icon.png',
-  'icons/favicon-32.png', 'icons/favicon-16.png'
+  'icons/favicon-32.png', 'icons/favicon-16.png',
+  /* PHASE-1 UPGRADE additions */
+  'assets/css/upgrade.css',
+  'assets/js/env.js', 'assets/js/i18n-extend.js', 'assets/js/supabase-client.js',
+  'assets/js/source-verification.js', 'assets/js/report-modal.js',
+  'assets/js/learning-paths.js', 'assets/js/learn-ui.js', 'assets/js/auth-dashboard.js',
+  'assets/js/quran-hadith-upgrade.js', 'assets/js/homepage-widgets.js',
+  'assets/js/nav-upgrade.js', 'assets/js/search-upgrade.js',
+  'assets/data/hadith-index.js', 'assets/js/hadith-library.js'
 ].map(function (p) { return new URL(p, SCOPE).toString(); });
 
 const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'i.postimg.cc'];

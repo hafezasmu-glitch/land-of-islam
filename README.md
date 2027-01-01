@@ -21,7 +21,7 @@ Land of Islam presents Islamic knowledge in a calm, accessible, and responsive i
 ## Key Features
 
 - Complete Qur'an browser with Arabic text and Bangla/English translations
-- Topic-based Hadith library with references and grading information
+- Six hadith books by chapter: Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasai and Ibn Majah
 - Dua and daily-amal collections
 - Islamic history timeline
 - Lives of the Prophets and Messengers
@@ -54,19 +54,22 @@ The website identifies and displays its sources within the relevant content area
 
 ## Contact Privacy
 
-The public repository does not contain a private WhatsApp destination number. The contact form fails safely until a number is configured in a private deployment copy.
+The public repository does not contain a private WhatsApp destination number. The contact form fails safely until `WHATSAPP_NUMBER` is set as an environment variable where the site is hosted.
 
 ## Project Structure
 
 ```text
 .
 ├── index.html
-├── hadith-library.js
+├── assets/            styles, scripts and data
 ├── offline-db.js
 ├── offline-manager.js
 ├── service-worker.js
 ├── manifest.webmanifest
-└── icons/
+├── icons/
+├── scripts/build.js   copies the public files to dist/ and writes the settings
+├── supabase/          database for optional accounts
+└── docs/
 ```
 
 ## Run Locally

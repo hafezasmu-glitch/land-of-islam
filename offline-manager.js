@@ -75,8 +75,7 @@
     success_ready_msg: { bn: "Land of Islam এখন অফলাইনে ব্যবহারের জন্য প্রস্তুত।", en: "Land of Islam is ready for offline reading.", ar: "أرض الإسلام جاهز الآن للقراءة دون اتصال." },
     some_failed_msg: { bn: "কিছু আইটেম ডাউনলোড হয়নি — ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।", en: "Some items could not be downloaded — check your connection and retry.", ar: "تعذّر تنزيل بعض العناصر — تحقق من اتصالك وأعد المحاولة." },
     section_note_quran: { bn: "১১৪টি সূরা — আরবি, বাংলা ও ইংরেজি অনুবাদসহ", en: "All 114 Surahs — Arabic, Bengali & English translation", ar: "١١٤ سورة — عربي وبنغالي وإنجليزي" },
-    section_note_hadith: { bn: "নির্বাচিত হাদীস (আরবি/ইংরেজি, উপলভ্য হলে বাংলা)। পূর্ণ সংকলনভিত্তিক ডাউনলোডের জন্য হাদীস সেকশন দেখুন।", en: "Featured hadiths (Arabic/English, Bengali where available). See the Hadith section for full per-collection downloads.", ar: "أحاديث مختارة. راجع قسم الحديث لتنزيل مجموعات كاملة." },
-    hadith_lib_manage_link: { bn: "হাদীস সংকলন পরিচালনা করুন →", en: "Manage Hadith Collections →", ar: "إدارة مجموعات الحديث ←" },
+    section_note_hadith: { bn: "যাচাইকৃত হাদীস সংকলন (আরবি/ইংরেজি, উপলভ্য হলে বাংলা)", en: "Verified hadith collection (Arabic/English, Bengali where available)", ar: "مجموعة حديث موثقة" },
     section_note_dua: { bn: "সকল দোয়া বিভাগ — আরবি ও অনুবাদসহ", en: "All dua categories — Arabic & translation", ar: "جميع فئات الدعاء" },
     section_note_knowledge: { bn: "নিবন্ধের লেখা অফলাইনে আছে; কুরআন/হাদীস প্রমাণ কার্ড উপরের দুটি ডাউনলোড থেকে লোড হয়", en: "Article text is offline; Quran/Hadith evidence cards load from the downloads above", ar: "نص المقالة متاح دون اتصال" },
     not_available_offline: { bn: "এই কনটেন্টটি এখনও অফলাইনে উপলভ্য নয়।", en: "This content is not available offline yet.", ar: "هذا المحتوى غير متاح دون اتصال بعد." },
@@ -490,9 +489,7 @@
         '<div class="loi-row-icon">' + SECTION_ICONS[r.key] + '</div>' +
         '<div class="loi-row-main">' +
           '<div class="loi-row-title">' + tt(r.titleKey) + '</div>' +
-          '<div class="loi-row-sub">' + tt(r.noteKey) + ' &middot; ' + r.sec.completed.length + '/' + r.sec.total +
-            (r.key === 'hadith' ? ' &middot; <a href="#hadith" class="loi-hadith-lib-link" style="color:var(--accent);text-decoration:underline;">' + tt('hadith_lib_manage_link') + '</a>' : '') +
-          '</div>' +
+          '<div class="loi-row-sub">' + tt(r.noteKey) + ' &middot; ' + r.sec.completed.length + '/' + r.sec.total + '</div>' +
         '</div>' +
         '<div class="loi-row-actions">' + statusHtml +
           (showBtn ? '<button type="button" class="loi-mini-btn loi-section-dl" data-section="' + r.key + '">' + tt(btnLabel) + '</button>' : '') +
@@ -589,7 +586,6 @@
   });
 
   if (rowList) rowList.addEventListener('click', async function (e) {
-    if (e.target.closest('.loi-hadith-lib-link')) { closeModal(); return; }
     const btn = e.target.closest('.loi-section-dl');
     if (!btn) return;
     const section = btn.getAttribute('data-section');

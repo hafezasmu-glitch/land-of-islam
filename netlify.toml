@@ -1,0 +1,49 @@
+# ============================================================
+# LAND OF ISLAM — Netlify deployment config
+#
+# This is a static site (no bundler, no framework) — the "build" is
+# a single substitution step that writes the three public runtime
+# values (Supabase URL, Supabase anon key, Google OAuth flag) into
+# assets/js/env.js from Netlify's own Environment Variables, so the
+# repo/zip never has to contain them.
+#
+# Set these in Netlify: Site settings → Environment variables
+#   SUPABASE_URL              (optional — leave unset for guest mode)
+#   SUPABASE_ANON_KEY         (optional — leave unset for guest mode)
+#   WHATSAPP_NUMBER           (contact form and error reports)
+#   GOOGLE_OAUTH_ENABLED      "true" or "false" (optional, default false)
+#
+# The SUPABASE_SERVICE_ROLE_KEY must NEVER be added here or to any
+# Netlify context that reaches this build command — it is not needed
+# by a static frontend at all. See docs/SUPABASE_SETUP.md.
+# ============================================================
+
+[build]
+  publish = "dist"
+  command = "node scripts/build.js"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(self), microphone=(), camera=()"
+
+[[headers]]
+  for = "/service-worker.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/assets/js/env.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Long-cache the versioned static shell; the service worker's own
+# cache-name bump (see service-worker.js) is what forces a refresh,
+# not HTTP caching headers.
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

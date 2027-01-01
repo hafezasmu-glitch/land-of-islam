@@ -2,3 +2,7 @@
 Thumbs.db
 *.log
 .netlify/
+.vercel/
+dist/
+node_modules/
+.env*

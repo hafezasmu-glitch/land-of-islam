@@ -1,0 +1,107 @@
+# Changelog — Phase-1 World-Class Learning Platform Upgrade
+
+All entries are additive/non-destructive unless explicitly noted (see
+`docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
+upgrade's own testing).
+
+## Corrections, 2027-01-01
+
+- Badges start as "Source Pending" and only change when `content_sources` or
+  `content_reviews` holds a record. The older "VERIFIED SOURCE/SET" tags now
+  read "SOURCE CITED".
+- Error reports open in WhatsApp when Supabase is not connected. With Supabase,
+  a report leaves the device only after the database has accepted it. Quiz
+  question reports use the same form.
+- Learning progress is saved in `course_enrollments` and `lesson_progress`.
+  Accounts sharing a device are kept apart.
+- Password reset works, with a screen for setting the new password.
+- Guests can open the dashboard.
+- Migration 0005: the audit trigger no longer breaks inserts, only reviewers
+  and admins can set `scholar_reviewed`, and reports store `reference` and
+  `page_url`. Migration 0002: `completed_at` defaults to now.
+- Lessons show their English and Arabic text instead of always Bangla.
+- Not synced to accounts yet: bookmarks, notes, quiz results, last-read surah.
+
+## Six hadith books, 2027-01-01
+
+- `assets/js/hadith-library.js` and `assets/data/hadith-index.js`: Bukhari,
+  Muslim, Abu Dawud, Tirmidhi, Nasai and Ibn Majah, by chapter, in Arabic,
+  Bangla and English. Text comes from hadith-api. The Bangla and Arabic chapter
+  names in the index have not been checked by a scholar.
+- The WhatsApp number moved out of the code. Set `WHATSAPP_NUMBER` where the
+  site is hosted. `scripts/build.js` writes it to `dist/`.
+- The contact form no longer opens WhatsApp twice.
+
+## Edited files (existing files, changed in place)
+
+- **`index.html`**
+  - `<head>`: added canonical link, robots meta, Open Graph/Twitter meta,
+    Organization + WebSite JSON-LD, `assets/css/upgrade.css` stylesheet.
+  - `<body>`: added a skip-to-content link.
+  - Primary nav restructured: Home / Learn (new) / Quran / Hadith / Dua /
+    **Explore** (new mega-menu: History, Prophets, Knowledge, Quiz,
+    Tasbih, 99 Names, Offline Library, About, Contact) / auth button.
+  - Replaced the "library is growing" banner (previously above the hero)
+    with a mobile bottom nav (Home/Learn/Quran/Search/Dashboard); the
+    notice itself was relocated, not removed, to a subtler spot near the
+    Knowledge/Updates area of the homepage.
+  - Homepage reordered per spec: hero → Continue Learning → Learning Paths
+    → Quran shortcut/Daily widget/Daily routine → Popular lessons → Quiz
+    challenge → Recently added/verified → existing About/Contact/Footer
+    (all pre-existing sections below this point are untouched).
+  - 12 new `<script src>` tags added at the end of `<body>`, after all
+    existing scripts.
+- **`service-worker.js`** — `SHELL_CACHE`/`ASSET_CACHE` bumped `v1`→`v2`;
+  `SHELL_URLS` extended with `assets/css/upgrade.css` and the 12 new JS
+  files. `PASSTHROUGH_HOSTS` unchanged.
+
+## New files
+
+- `assets/css/upgrade.css` — every new component's styling, built entirely
+  on the existing CSS custom properties (theme/RTL/dark-light continue to
+  work automatically).
+- `assets/js/env.template.js`, `assets/js/env.js` — runtime config for
+  optional Supabase/Google OAuth, ships with blank/guest defaults.
+- `assets/js/i18n-extend.js` — ~150 new Bangla/English/Arabic UI strings
+  merged into the existing `I18N_UI` object without overwriting any
+  existing key.
+- `assets/js/supabase-client.js` — thin wrapper around the Supabase JS SDK
+  (lazy-loaded only when configured); no service-role key anywhere.
+- `assets/js/source-verification.js` — the 7-status badge system, popover,
+  and progressive-enhancement scan of the Quran reader / Hadith / Dua
+  grids.
+- `assets/js/report-modal.js` — "Report an Error" form with an offline
+  queue.
+- `assets/js/learning-paths.js` — the 8 Learning Path definitions (built
+  only from real, existing verified content — see
+  `PRESERVATION_CHECKLIST.md`), progress tracking, guest-to-cloud merge.
+- `assets/js/learn-ui.js` — the Learning Path hub/course/lesson modal UI.
+- `assets/js/auth-dashboard.js` — sign-in/register/reset modal and the
+  personal dashboard.
+- `assets/js/quran-hadith-upgrade.js` — reader toolbar (fonts, translation
+  toggles, reciter/speed/repeat/sleep timer, memorization mode, per-ayah
+  notes, last-read tracking), hadith filter bar.
+- `assets/js/homepage-widgets.js` — Continue Learning, Learning Paths
+  preview, Quran shortcut, Daily Ayah/Hadith/Dua, Daily Routine, Popular
+  Lessons, Quiz Challenge, and Recently Added widgets.
+- `assets/js/nav-upgrade.js` — Explore mega-menu, mobile bottom nav,
+  drawer additions.
+- `assets/js/search-upgrade.js` — synonyms, transliteration, typo
+  tolerance, diacritic/numeral normalization, exact-reference detection,
+  recent searches, filters, highlighting for the existing global search.
+- `supabase/migrations/0001–0005*.sql` — full schema + RLS for every
+  table listed in the brief.
+- `netlify.toml`, `.env.example` — deployment configuration.
+- `docs/*.md` — this document and the rest of the documentation set.
+
+## Unchanged (verified, not just assumed)
+
+Quran reader/translations/audio/bookmarks, Hadith library, Dua/Amal
+content, Islamic History, Prophets biographies, Islamic Knowledge
+articles, Quiz Arena (questions/XP/levels/achievements/streaks/history),
+Digital Tasbih, 99 Names of Allah, Offline Library + IndexedDB, PWA
+installability, Bangla/English/Arabic i18n + RTL, light/dark theme,
+responsive layouts, reduced-motion support, the pre-existing global
+search's core matching, the contact form/WhatsApp link, and all
+pre-existing internal links. See `docs/REGRESSION_TEST_REPORT.md` for how
+each of these was checked after the upgrade.
