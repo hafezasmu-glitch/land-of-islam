@@ -101,3 +101,10 @@ footer h5{color:var(--text);font-weight:650;}
 .qa-toast-badge{background:#0B5A4E!important;color:#fff!important;box-shadow:0 16px 40px -20px rgba(0,0,0,.6)!important;}
 .loi-continue-card{background:var(--surface)!important;margin-bottom:22px;} .names-hero-bangla{display:none;}
 .loi-reader-panel input[type="range"]{appearance:auto;-webkit-appearance:auto;accent-color:var(--accent-2);} .rt-btn.active{background:var(--accent-2)!important;border-color:var(--accent-2)!important;color:#fff!important;} html[data-theme="dark"] .rt-btn.active{color:#04211B!important;}
+
+/* Footer credit */
+.footer-bottom{font-size:1rem;color:var(--text-dim);} .credit{display:inline-flex;align-items:center;gap:10px;}
+.credit a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-radius:10px;background:#0B5A4E;color:#fff;font-weight:700;letter-spacing:.08em;transition:background .25s;} .credit svg{width:17px;height:17px;fill:#F0CE7A;transition:transform .6s;}
+.credit a:hover,.credit a:focus-visible{background:#8C4128;} .credit a:hover svg,.credit a:focus-visible svg{transform:rotate(180deg);}
+@media(prefers-reduced-motion:reduce){.credit svg{transition:none;}}
+.footer-bottom{flex-direction:column;justify-content:center;text-align:center;}
