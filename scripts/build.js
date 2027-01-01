@@ -45,9 +45,9 @@ fs.writeFileSync(path.join(out, 'assets/js/env.js'), 'window.LOI_ENV = ' + JSON.
 // Offline support: list every file and name the cache after their contents.
 const files = [];
 (function walk(dir) { fs.readdirSync(path.join(out, dir), { withFileTypes: true }).forEach((e) => { const p = dir + e.name; if (e.isDirectory()) walk(p + '/'); else files.push(p); }); })('');
-const shell = files.filter((f) => /^(assets|icons)\/|^offline-|^manifest/.test(f)).sort();
+const shell = files.filter((f) => /^(assets|icons)\/|^offline-|^manifest/.test(f) && !/^assets\/scene\//.test(f)).sort();
 const hash = require('crypto').createHash('sha256');
-shell.concat('index.html').forEach((f) => hash.update(f).update(fs.readFileSync(path.join(out, f))));
+shell.concat('index.html', files.filter((f) => /^assets\/scene\//.test(f))).forEach((f) => hash.update(f).update(fs.readFileSync(path.join(out, f))));
 const sw = path.join(out, 'service-worker.js');
 fs.writeFileSync(sw, put(put(fs.readFileSync(sw, 'utf8'), /const VERSION = 'dev'/, "const VERSION = '" + hash.digest('hex').slice(0, 12) + "'"), /\/\*FILES\*\//, [''].concat(shell).map((f) => JSON.stringify(f)).join(', ')));
 console.log('Built dist/ for ' + site);

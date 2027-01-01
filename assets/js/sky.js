@@ -51,14 +51,34 @@
     var wax = age < .5; if (age < .06 || age > .94) { k = .8; rx = .8 * r; }
     return '<path transform="scale(' + (wax ? 1 : -1) + ',1) rotate(-18)" d="M0 -' + r + 'A' + r + ' ' + r + ' 0 0 1 0 ' + r + 'A' + rx.toFixed(1) + ' ' + r + ' 0 0 ' + (k > 0 ? 0 : 1) + ' 0 -' + r + 'z"/>';
   }
-  function build() {
-    var host = document.getElementById('skyScene'); if (!host) return;
+  // The drawn scene is the fallback for when a rendered picture cannot load, for example offline.
+  function land() {
     var ripples = ''; for (var i = 0; i < 9; i++) ripples += '<path class="sk-ripple" style="--d:' + (i * .7) + 's" d="M' + (240 + (i * 173) % 820) + ' ' + (552 + i * 17) + 'h' + (110 + (i * 61) % 190) + '"/>';
-    host.innerHTML = '<div class="sk-stars">' + stars() + '</div><div class="sk-orb" id="skOrb"><svg viewBox="-30 -30 60 60"><circle class="sk-sun" r="20"/><g class="sk-moon">' + moonPath() + '</g></svg></div>' +
-      '<svg class="sk-land" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" focusable="false"><defs><linearGradient id="skWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky3)"/><stop offset="1" stop-color="var(--sky1)"/></linearGradient><linearGradient id="skFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="skMask"><rect y="536" width="1600" height="184" fill="url(#skFade)"/></mask>' +
+    return '<svg class="sk-land" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" focusable="false"><defs><linearGradient id="skWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky3)"/><stop offset="1" stop-color="var(--sky1)"/></linearGradient><linearGradient id="skFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="skMask"><rect y="536" width="1600" height="184" fill="url(#skFade)"/></mask>' +
       '<g id="skAll">' + palm(196, 210, -26, 1.05) + palm(118, 168, 22, .9) + palm(1408, 226, 30, 1.1) + palm(1492, 170, -18, .9) + mosque() + '</g></defs>' +
       '<path class="sk-far" d="M0 530v-26q60-22 130-10 70-26 150-4 90-20 160 2h720q80-24 170-4 90-22 150 2 60-16 120 4v36z"/><use href="#skAll"/><rect class="sk-water" y="536" width="1600" height="190" fill="url(#skWater)"/><g mask="url(#skMask)"><use href="#skAll" transform="matrix(1 0 0 -1 0 1070)"/></g><path class="sk-bank" d="M0 528h1600v8q-400 7-800 5t-800-5z"/>' + ripples + '</svg>';
   }
+  var DISC = '<image href="/assets/scene/moon.webp" x="-20" y="-20" width="40" height="40"';
+  function build() {
+    var host = document.getElementById('skyScene'); if (!host) return;
+    host.innerHTML = '<div class="sk-stars">' + stars() + '</div><div class="sk-clouds"></div><div class="sk-shade"></div><div class="sk-orb" id="skOrb"><svg viewBox="-30 -30 60 60"><defs><clipPath id="skPhase">' + moonPath() + '</clipPath></defs><g class="sk-moon">' + DISC + ' opacity=".12"/>' + DISC + ' clip-path="url(#skPhase)"/></g></svg></div>' +
+      '<div class="sk-shots" id="skShots"></div>';
+  }
+  // One rendered picture per prayer time, with its own light; a new one fades in over the last.
+  var small = window.matchMedia('(max-width:600px)'), shown = '';
+  function shot(k) {
+    var host = document.getElementById('skShots'), src = '/assets/scene/' + k + (small.matches ? '-m' : '') + '.webp';
+    if (!host || src === shown) return; shown = src;
+    var im = new Image(); im.alt = ''; im.decoding = 'async';
+    im.onload = function () {
+      if (shown !== src) return;
+      var old = [].slice.call(host.children); host.appendChild(im); void im.offsetWidth; im.className = 'is-on';
+      setTimeout(function () { old.forEach(function (e) { e.remove(); }); }, 1300);
+    };
+    im.onerror = function () { if (shown === src && !host.children.length) host.innerHTML = land(); };
+    im.src = src;
+  }
+  (small.addEventListener ? small.addEventListener.bind(small, 'change') : small.addListener.bind(small))(function () { paint(); });
 
   function phase(at, t) {
     var m = 6e4;
@@ -70,8 +90,8 @@
     return 'maghrib';
   }
   function paint() {
-    var t = T.day(0), at = preview ? new Date(+t[preview] + 15 * 6e4) : new Date(), p = phase(at, t);
-    root.setAttribute('data-waqt', p);
+    var t = T.day(0), at = preview ? new Date(+t[preview] + 15 * 6e4) : new Date(T.clock()), p = phase(at, t);
+    root.setAttribute('data-waqt', p); shot(p);
     var orb = document.getElementById('skOrb'); if (!orb) return;
     var sun = at >= t.sunrise && at < t.maghrib, a, b;
     if (sun) { a = +t.sunrise; b = +t.maghrib; } else if (at < t.sunrise) { a = +T.day(-1).maghrib; b = +t.sunrise; } else { a = +t.maghrib; b = +T.day(1).sunrise; }
@@ -87,14 +107,16 @@
     ribbon.innerHTML = T.KEYS.map(function (k) {
       return '<button type="button" data-k="' + k + '" class="' + (k === n.current && k !== 'sunrise' ? 'is-now' : '') + '" aria-pressed="' + (preview === k) + '"><span>' + T.name(k) + '</span><b>' + T.fmt(n.today[k], true) + '</b></button>';
     }).join('');
-    nextBox.innerHTML = '<p>' + LOI.pick('পরের নামাজ', 'Next prayer', 'الصلاة القادمة') + '</p><strong>' + T.name(n.next) + ' <span>' + T.fmt(n.nextAt) + '</span></strong><div class="sky-count" id="skyCount" role="timer"></div><a href="/prayer">' + LOI.esc(T.placeName()) + ', ' + LOI.pick('স্থান বদলান', 'change place', 'تغيير المكان') + '</a>';
+    var place = LOI.esc(T.placeName());
+    nextBox.innerHTML = '<p>' + LOI.pick('পরের নামাজ', 'Next prayer', 'الصلاة القادمة') + '</p><strong>' + T.name(n.next) + ' <span>' + T.fmt(n.nextAt) + '</span></strong><div class="sky-count" id="skyCount" role="timer"></div>' + (T.doubt() ? '<a class="sky-warn" href="/prayer">' + (T.doubt() === 'guess' ? LOI.pick('সময় ' + place + ' ধরে, আপনার এলাকা বাছুন', 'Times for ' + place + ', choose your area', 'الأوقات لمدينة ' + place + '، اختر منطقتك') : LOI.pick('সময় ' + place + ' ধরে, এলাকা বদলাবেন?', 'Times for ' + place + ', have you moved?', 'الأوقات لمدينة ' + place + '، هل انتقلت؟')) :
+      '<a href="/prayer">' + place + ', ' + LOI.pick('স্থান বদলান', 'change place', 'تغيير المكان')) + '</a>';
     drawn = n.next + n.current; tick();
   }
   var drawn = '';
   function tick() {
     var el = document.getElementById('skyCount'); if (!el) return;
     var n = T.now(); if (drawn && n.next + n.current !== drawn) { paint(); return draw(); }
-    el.textContent = T.left(n.nextAt - Date.now());
+    el.textContent = T.left(n.nextAt - T.clock());
   }
   // The same scene as a picture, for the shareable images.
   var COLOURS = { fajr: ['#1A2350', '#5A4A86', '#EAA78F', '#6A4450', '#4D3043', '#F4C877', '#1D2C44'], dhuhr: ['#0F5C9E', '#3A8BC4', '#BFE3F0', '#B5673F', '#8D4729', '#3B1D18', '#1F6048'],
@@ -112,4 +134,5 @@
   setInterval(paint, 60000);
   T.onChange(function () { preview = null; paint(); draw(); });
   LOI.onLang(draw);
+  T.syncClock(); document.addEventListener('visibilitychange', function () { if (!document.hidden) { T.syncClock(); paint(); draw(); } });
 })();

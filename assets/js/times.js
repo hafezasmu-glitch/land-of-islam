@@ -6,47 +6,96 @@ window.LOITimes = (function () {
     asr: ['আসর', 'Asr', 'العصر'], maghrib: ['মাগরিব', 'Maghrib', 'المغرب'], isha: ['ইশা', 'Isha', 'العشاء']
   };
   var KEYS = Object.keys(NAMES);
+  // Settings each country's own authority or main timetable uses. A plain list is [Fajr angle, Isha angle, extra minutes at Maghrib].
   var METHODS = {
-    Karachi: ['করাচি (বাংলাদেশ, ভারত, পাকিস্তান)', 'Karachi (Bangladesh, India, Pakistan)', 'كراتشي (بنغلاديش، الهند، باكستان)'],
+    Karachi: ['করাচি, ১৮° (বাংলাদেশ, ভারত, পাকিস্তান)', 'Karachi, 18° (Bangladesh, India, Pakistan)', 'كراتشي (بنغلاديش، الهند، باكستان)'],
     MuslimWorldLeague: ['মুসলিম ওয়ার্ল্ড লীগ (ইউরোপ)', 'Muslim World League (Europe)', 'رابطة العالم الإسلامي (أوروبا)'],
     UmmAlQura: ['উম্মুল কুরা (সৌদি আরব)', 'Umm al-Qura (Saudi Arabia)', 'أم القرى (السعودية)'],
     Egyptian: ['মিশরীয়', 'Egyptian', 'الهيئة المصرية'], Dubai: ['দুবাই', 'Dubai', 'دبي'], Qatar: ['কাতার', 'Qatar', 'قطر'], Kuwait: ['কুয়েত', 'Kuwait', 'الكويت'],
-    Singapore: ['সিঙ্গাপুর, মালয়েশিয়া', 'Singapore, Malaysia', 'سنغافورة وماليزيا'], Turkey: ['তুরস্ক', 'Turkey', 'تركيا'], NorthAmerica: ['উত্তর আমেরিকা (ISNA)', 'North America (ISNA)', 'أمريكا الشمالية']
+    Singapore: ['সিঙ্গাপুর, ইন্দোনেশিয়া, ব্রুনাই', 'Singapore, Indonesia, Brunei', 'سنغافورة وإندونيسيا وبروناي'], Malaysia: ['মালয়েশিয়া (জাকিম)', 'Malaysia (JAKIM)', 'ماليزيا (جاكيم)'],
+    Turkey: ['তুরস্ক', 'Turkey', 'تركيا'], Tehran: ['তেহরান', 'Tehran', 'طهران'], Jordan: ['জর্ডান', 'Jordan', 'الأردن'],
+    Morocco: ['মরক্কো', 'Morocco', 'المغرب'], Algeria: ['আলজেরিয়া', 'Algeria', 'الجزائر'], Tunisia: ['তিউনিসিয়া', 'Tunisia', 'تونس'],
+    France: ['ফ্রান্স, ১২°', 'France, 12°', 'فرنسا'], Russia: ['রাশিয়া', 'Russia', 'روسيا'], NorthAmerica: ['উত্তর আমেরিকা (ISNA)', 'North America (ISNA)', 'أمريكا الشمالية']
   };
-  var BY_ZONE = { 'Asia/Riyadh': 'UmmAlQura', 'Asia/Dubai': 'Dubai', 'Asia/Qatar': 'Qatar', 'Asia/Kuwait': 'Kuwait', 'Africa/Cairo': 'Egyptian', 'Europe/Istanbul': 'Turkey',
-    'Asia/Singapore': 'Singapore', 'Asia/Kuala_Lumpur': 'Singapore', 'Asia/Jakarta': 'Singapore', 'America/New_York': 'NorthAmerica', 'America/Toronto': 'NorthAmerica', 'America/Los_Angeles': 'NorthAmerica' };
-  var KEY = 'loi_prayer', subs = [], cache = {};
+  var ANGLES = { Malaysia: [18, 18, 0], Jordan: [18, 18, 5], Morocco: [19, 17, 2], Algeria: [18, 17, 3], Tunisia: [18, 18, 2], France: [12, 12, 0], Russia: [16, 15, 0] };
+  var BY_ZONE = [[/^Asia\/(Dhaka|Kolkata|Calcutta|Karachi|Kabul|Kathmandu|Katmandu|Colombo|Tashkent|Samarkand|Yangon|Rangoon)$|^Indian\/Maldives$/, 'Karachi'], [/^Asia\/(Riyadh|Aden|Bahrain)$/, 'UmmAlQura'], [/^Asia\/(Dubai|Muscat)$/, 'Dubai'], [/^Asia\/Qatar$/, 'Qatar'], [/^Asia\/Kuwait$/, 'Kuwait'],
+    [/^Asia\/(Amman|Jerusalem|Hebron|Gaza)$/, 'Jordan'], [/^Asia\/(Beirut|Damascus|Baghdad)$|^Africa\/(Cairo|Tripoli|Khartoum)$/, 'Egyptian'], [/^(Europe|Asia)\/Istanbul$/, 'Turkey'], [/^Asia\/Tehran$/, 'Tehran'], [/^Asia\/(Kuala_Lumpur|Kuching)$/, 'Malaysia'],
+    [/^Asia\/(Singapore|Jakarta|Pontianak|Makassar|Jayapura|Brunei)$/, 'Singapore'], [/^Africa\/Casablanca$/, 'Morocco'], [/^Africa\/Algiers$/, 'Algeria'], [/^Africa\/Tunis$/, 'Tunisia'], [/^Europe\/Paris$/, 'France'], [/^Europe\/(Moscow|Samara|Volgograd)$/, 'Russia'],
+    [/^America\/(New_York|Detroit|Chicago|Denver|Phoenix|Boise|Los_Angeles|Anchorage|Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Regina|Halifax|Moncton|St_Johns|Indiana\/.+|Kentucky\/.+)$|^Pacific\/Honolulu$/, 'NorthAmerica']];
+  // Hanafi timetables use the later Asr; elsewhere the earlier one is the norm.
+  var HANAFI = /^Asia\/(Dhaka|Kolkata|Calcutta|Karachi|Kabul|Kathmandu|Katmandu|Tashkent|Samarkand|Yangon|Rangoon)$/;
+  // The Islamic Foundation works out iftar for the west edge of a district and the end of suhoor for the east edge.
+  var CAREFUL = /^Asia\/Dhaka$/;
+  var KEY = 'loi_prayer', subs = [], cache = {}, skew = 0;
   function fromPlace(p) { return { bn: p[0], en: p[1], lat: p[2], lng: p[3], tz: p[4] }; }
-  function methodFor(tz) { return BY_ZONE[tz] || (/^Asia\/(Dhaka|Kolkata|Karachi)$/.test(tz) ? 'Karachi' : 'MuslimWorldLeague'); }
-  var s = Object.assign({ place: fromPlace(LOI_PLACES[0]), method: 'Karachi', hanafi: true, adjust: {} }, LOI.load(KEY, {}));
+  function methodFor(tz) { var r = BY_ZONE.find(function (x) { return x[0].test(tz); }); return r ? r[1] : 'MuslimWorldLeague'; }
+  function rules(tz) { return { method: methodFor(tz), hanafi: HANAFI.test(tz) }; }
+  function deviceZone() { var z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return z === 'Asia/Calcutta' ? 'Asia/Kolkata' : z; }
+  // Until the visitor picks an area, start from the city that shares the time zone of their device.
+  function guess() { var z = deviceZone(), p = LOI_PLACES.find(function (x) { return x[4] === z; }) || LOI_PLACES[0]; return Object.assign({ place: fromPlace(p), adjust: {}, chosen: false }, rules(p[4])); }
+  var saved = LOI.load(KEY, null), s = guess();
+  if (saved && saved.place && isFinite(saved.place.lat)) {
+    Object.assign(s, { chosen: true }, saved);
+    if (!METHODS[s.method]) s.method = methodFor(s.place.tz);
+    if (!saved.v && !/^Asia\/(Dhaka|Kolkata|Karachi)$/.test(s.place.tz)) Object.assign(s, rules(s.place.tz)); // saved before each country had its own rules
+  }
+  s.v = 2;
 
   function set(patch) {
-    Object.assign(s, patch); cache = {}; LOI.save(KEY, s);
+    Object.assign(s, patch, { chosen: true }); cache = {}; LOI.save(KEY, s);
     subs.forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
   }
-  function setPlace(p) { set({ place: p, method: methodFor(p.tz) }); }
+  function setPlace(p) { set(Object.assign({ place: p, adjust: {} }, rules(p.tz))); }
+  // Hours from UTC, so that two zone names for the same clock count as equal.
+  function shift(tz) { try { var o = {}, d = new Date(); new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour12: false, day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); return o.day + o.hour + o.minute; } catch (e) { return ''; } }
+  // 'guess' = nobody picked an area yet; 'away' = the device is now in another time zone than the chosen area.
+  function doubt() { return !s.chosen ? 'guess' : s.away !== deviceZone() && shift(s.place.tz) !== shift(deviceZone()) ? 'away' : ''; }
+  function doubtText() {
+    var d = doubt(), n = LOI.lang() === 'bn' ? s.place.bn : s.place.en;
+    return !d ? '' : d === 'guess' ? LOI.pick('সময়গুলো ' + n + ' ধরে দেখানো হচ্ছে। সঠিক সময়ের জন্য আপনার এলাকা বাছুন।', 'These times are for ' + n + '. Choose your area for exact times.', 'هذه الأوقات لمدينة ' + n + '. اختر منطقتك للدقة.') :
+      LOI.pick('আপনার ডিভাইসের সময় অঞ্চল ' + n + ' থেকে আলাদা। অন্য জায়গায় থাকলে এলাকা বদলে নিন।', 'Your device is in a different time zone from ' + n + '. If you have moved, change your area.', 'منطقة جهازك الزمنية تختلف عن ' + n + '. غيّر منطقتك إن كنت مسافرًا.');
+  }
+  // The device clock can be wrong, so compare it with the time the server sends.
+  function clock() { return Date.now() + skew; }
+  function syncClock() {
+    var a = Date.now();
+    return fetch('/manifest.webmanifest?clock=' + a, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      var b = Date.now(), d = Date.parse(r.headers.get('date')), age = Number(r.headers.get('age')) || 0;
+      if (!d || b - a > 8000) return; d = d + age * 1000 + 500 - (a + b) / 2;
+      if (Math.abs(d) > 45000) { skew = Math.round(d); subs.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); } else skew = 0;
+    }).catch(function () {});
+  }
 
   // The calendar day at the chosen place, which can differ from the day on the visitor's clock.
   function dayAt(date) {
-    var p = new Intl.DateTimeFormat('en-CA', { timeZone: s.place.tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date || new Date()).split('-').map(Number);
+    var p = new Intl.DateTimeFormat('en-CA', { timeZone: s.place.tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date || new Date(clock())).split('-').map(Number);
     return { y: p[0], m: p[1], d: p[2] };
   }
   function forDay(y, m, d) {
     var base = new Date(y, m - 1, d, 12), id = base.toDateString();
     if (cache[id]) return cache[id];
-    var c = new adhan.Coordinates(s.place.lat, s.place.lng), q = adhan.CalculationMethod[s.method]();
+    var c = new adhan.Coordinates(s.place.lat, s.place.lng), g = ANGLES[s.method], q = g ? adhan.CalculationMethod.Other() : adhan.CalculationMethod[s.method]();
+    if (g) { q.fajrAngle = g[0]; q.ishaAngle = g[1]; q.methodAdjustments = Object.assign({}, q.methodAdjustments, { dhuhr: 1, maghrib: g[2] }); }
     q.madhab = s.hanafi ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
     q.highLatitudeRule = adhan.HighLatitudeRule.recommended(c);
-    KEYS.forEach(function (k) { q.adjustments[k] = Number(s.adjust[k]) || 0; });
+    q.polarCircleResolution = adhan.PolarCircleResolution.AqrabYaum;
+    var careful = CAREFUL.test(s.place.tz), plus = {};
+    if (careful) plus.maghrib = 2;
+    // In Ramadan, Umm al-Qura puts Isha two hours after Maghrib instead of an hour and a half.
+    if (s.method === 'UmmAlQura' && /^9\//.test(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).format(Date.UTC(y, m - 1, d)))) plus.isha = 30;
+    KEYS.forEach(function (k) { q.adjustments[k] = (Number(s.adjust[k]) || 0) + (plus[k] || 0); });
     var t = new adhan.PrayerTimes(c, base, q), out = {};
     KEYS.forEach(function (k) { out[k] = t[k]; });
+    out.suhoor = new Date(+t.fajr - (careful ? 6e4 : 0));
     return (cache[id] = out);
   }
   function day(offset) { var t = dayAt(); return forDay(t.y, t.m, t.d + (offset || 0)); }
 
   function now(at) {
-    at = at || new Date();
-    var t = day(0), cur = null, next = null, nextAt = null;
+    at = at || new Date(clock());
+    var t = day(0), y = day(-1), cur = null, next = null, nextAt = null;
+    // In far northern summers Isha can fall after midnight, so the night still belongs to yesterday.
+    if (at < t.fajr && y.isha > at) return { current: 'maghrib', next: 'isha', nextAt: y.isha, today: t };
     KEYS.forEach(function (k) { if (t[k] <= at) cur = k; });
     for (var i = 0; i < KEYS.length; i++) { var k = KEYS[i]; if (k !== 'sunrise' && t[k] > at) { next = k; nextAt = t[k]; break; } }
     if (!next) { next = 'fajr'; nextAt = day(1).fajr; }
@@ -69,7 +118,7 @@ window.LOITimes = (function () {
       navigator.geolocation.getCurrentPosition(function (g) {
         var la = g.coords.latitude, ln = g.coords.longitude, best = null, bd = 1e9;
         LOI_PLACES.forEach(function (p) { var k = Math.cos(la * Math.PI / 180), d = Math.hypot(p[2] - la, (p[3] - ln) * k) * 111; if (d < bd) { bd = d; best = p; } });
-        var near = bd < 40, tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+        var near = bd < 40, tz = deviceZone() || best[4];
         var name = near ? [best[0], best[1]] : ['আপনার অবস্থান', 'Your location'];
         setPlace({ bn: name[0], en: name[1], lat: +la.toFixed(3), lng: +ln.toFixed(3), tz: tz });
         ok();
@@ -81,6 +130,7 @@ window.LOITimes = (function () {
     name: function (k) { return LOI.pick.apply(null, NAMES[k]); },
     placeName: function () { return LOI.lang() === 'bn' ? s.place.bn : s.place.en; },
     qibla: function () { return adhan.Qibla(new adhan.Coordinates(s.place.lat, s.place.lng)); },
+    clock: clock, syncClock: syncClock, doubt: doubt, doubtText: doubtText, zone: deviceZone,
     onChange: function (f) { subs.push(f); }
   };
 })();

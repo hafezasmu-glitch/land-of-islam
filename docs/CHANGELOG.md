@@ -4,6 +4,13 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## Homepage scene, prayer times and Hijri calendar (1 January 2027)
+- Homepage: a rendered Sixty Dome style mosque by a lake, one picture per prayer time and screen size (`assets/scene`), with live clouds, stars, sun and moon. The drawn scene stays as the fallback when a picture cannot load.
+- Bangla headline in Noto Serif Bengali; the Bismillah is calligraphy from the Amiri Quran font, as wide as the headline.
+- Prayer times: all 64 districts and 89 cities, method and Asr rule by country, Umm al-Qura Isha in Ramadan, Isha after midnight in far northern summers, the server's clock when the device clock is wrong, and a prompt until the visitor confirms the area.
+- Bangladesh: Maghrib is 2 minutes after sunset and suhoor ends 1 minute before Fajr, which follows the Islamic Foundation timetable.
+- Hijri: for Bangladesh, India and Pakistan the month start is worked out from when the crescent can be seen (`assets/js/moon.js`). The visibility limit was set with 30 month starts announced in Bangladesh, 2022 to 2026, and fits all of them. Coming dates are still predictions.
+
 ## New design and features, 2027-01-01
 
 - Every section has its own page and address (`assets/js/routes.js`, `pages.js`);
