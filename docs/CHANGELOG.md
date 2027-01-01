@@ -4,6 +4,20 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## New design and features, 2027-01-01
+
+- Every section has its own page and address (`assets/js/routes.js`, `pages.js`);
+  `scripts/build.js` writes one HTML file per page, the sitemap and the offline list.
+- New home page: a mosque scene whose sky follows the prayer times (`sky.js`).
+- Prayer times, countdown, monthly table and qibla (`times.js`, `prayer-page.js`, adhan library).
+- Hijri calendar, date converter and Ramadan planner (`hijri.js`); zakat calculator (`zakat.js`).
+- Quran: word by word meaning and tajweed colours from api.quran.com, whole-surah
+  listening, five reciters (`quran-plus.js`).
+- Ayah, hadith and dua images (`share-image.js`).
+- Quiz: the visitor types a name and gets a badge with it (`quiz-badge.js`).
+- Video page: channel uploads, plus an optional list in `assets/data/videos.js`.
+- Prophets timeline and history map (`timeline-map.js`, Natural Earth outlines).
+
 ## Corrections, 2027-01-01
 
 - Badges start as "Source Pending" and only change when `content_sources` or

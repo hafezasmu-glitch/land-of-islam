@@ -204,7 +204,7 @@
         pushRecent(q);
         if (m.action) m.action();
         var targetEl = m.target && document.querySelector(m.target);
-        targetEl && targetEl.scrollIntoView({ behavior: 'smooth' });
+        targetEl && LOIPages.show(targetEl);
         document.getElementById('searchModal').classList.remove('open');
       });
     });

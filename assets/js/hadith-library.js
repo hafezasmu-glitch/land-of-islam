@@ -275,7 +275,7 @@
       ('en' in r.text ? '<div class="hl-tr" lang="en" dir="ltr">' + (esc(r.text.en) || '<span class="hl-missing">' + T('noEn') + '</span>') + '</div>' : '') +
       (r.grades.length ? '<div class="hl-grades"><span>' + T('grades') + ':</span>' + r.grades.map(function (g) { return '<span class="hl-grade" dir="ltr"><b>' + esc(g.grade) + '</b> ' + esc(g.name) + '</span>'; }).join('') + '</div>' : '') +
       '<div class="hl-actions"><button type="button" data-act="save" aria-pressed="' + saved + '">' + (saved ? '★ ' + T('isSaved') : '☆ ' + T('save')) + '</button>' +
-      '<button type="button" data-act="copy">' + T('copy') + '</button><button type="button" data-act="share">' + T('share') + '</button><button type="button" data-act="report">' + T('report') + '</button></div></article>';
+      '<button type="button" data-act="copy">' + T('copy') + '</button><button type="button" data-act="share">' + T('share') + '</button><button type="button" data-act="image">' + LOI.pick('ছবি বানান', 'Make image', 'صورة') + '</button><button type="button" data-act="report">' + T('report') + '</button></div></article>';
   }
   function visible() {
     var f = fold(st.filter);
@@ -314,7 +314,8 @@
       b.setAttribute('aria-pressed', s); b.textContent = s ? '★ ' + T('isSaved') : '☆ ' + T('save');
     } else if (act === 'copy') {
       navigator.clipboard.writeText(body + '\n\n' + ref + '\n' + link(bid, n)).then(function () { toast(t('copied')); }, function () { toast(t('copy_failed')); });
-    } else if (act === 'share') loiShare(ref, body + '\n\n' + link(bid, n));
+    } else if (act === 'image') LOIShareImage.open({ ar: r.text.ar, tr: LOI.pick(r.text.bn || r.text.en, r.text.en, ''), ref: ref });
+    else if (act === 'share') loiShare(ref, body + '\n\n' + link(bid, n));
     else if (act === 'report') window.LOIReport.open({ contentId: 'hadith:' + bid + ':' + n, reference: bk.en + ' #' + n });
   }
   function onSubmit(e) {

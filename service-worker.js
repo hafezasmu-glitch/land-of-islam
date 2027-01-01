@@ -11,50 +11,31 @@
    offline-manager.js / the fetch* functions in index.html), which
    is the correct place for large structured, resumable, versioned
    Islamic datasets. This service worker only ever handles:
-     - the app shell (this single HTML page + the two new JS files
-       + the manifest + the local icon set)
-     - Google Fonts + the site's existing remote logo, via a
+     - the app shell (HTML, CSS, JS, fonts, manifest and icons)
+     - the site's existing remote logo, via a
        stale-while-revalidate runtime cache (best-effort; the site
        still renders correctly if these are unavailable)
    ============================================================ */
 
-/* Bump these version suffixes to force old caches to be replaced —
-   NOT to delete unrelated caches, only caches this file itself owns. */
-const SHELL_CACHE = 'land-of-islam-shell-v2';
-const ASSET_CACHE = 'land-of-islam-assets-v2';
+/* scripts/build.js fills in the version (a hash of all files) and the file list, so every
+   new deployment replaces the old cache by itself. */
+const VERSION = 'dev';
+const SHELL_CACHE = 'land-of-islam-shell-' + VERSION;
+const ASSET_CACHE = 'land-of-islam-assets-v3';
 const OWNED_CACHES = [SHELL_CACHE, ASSET_CACHE];
-// v1 -> v2: PHASE-1 UPGRADE added assets/css/upgrade.css and the
-// assets/js/*.js files below to the app shell. Bumping the cache name
-// (not just adding URLs) guarantees every existing installed PWA
-// discards its old shell cache on next activate and fetches the new
-// files, rather than silently keeping a stale shell forever.
 
 // Base scope this SW controls, e.g. "/" or "/some/subpath/" — derived at
 // runtime so this works whether the site is deployed at a domain root or
 // a Netlify sub-path, without hardcoding an absolute path.
 const SCOPE = self.registration ? self.registration.scope : self.location.origin + '/';
 
-const SHELL_URLS = [
-  '', 'index.html', 'manifest.webmanifest', 'offline-db.js', 'offline-manager.js',
-  'icons/icon-72.png', 'icons/icon-96.png', 'icons/icon-128.png', 'icons/icon-144.png',
-  'icons/icon-152.png', 'icons/icon-192.png', 'icons/icon-384.png', 'icons/icon-512.png',
-  'icons/icon-192-maskable.png', 'icons/icon-512-maskable.png', 'icons/apple-touch-icon.png',
-  'icons/favicon-32.png', 'icons/favicon-16.png',
-  /* PHASE-1 UPGRADE additions */
-  'assets/css/upgrade.css',
-  'assets/js/env.js', 'assets/js/i18n-extend.js', 'assets/js/supabase-client.js',
-  'assets/js/source-verification.js', 'assets/js/report-modal.js',
-  'assets/js/learning-paths.js', 'assets/js/learn-ui.js', 'assets/js/auth-dashboard.js',
-  'assets/js/quran-hadith-upgrade.js', 'assets/js/homepage-widgets.js',
-  'assets/js/nav-upgrade.js', 'assets/js/search-upgrade.js',
-  'assets/data/hadith-index.js', 'assets/js/hadith-library.js'
-].map(function (p) { return new URL(p, SCOPE).toString(); });
+const SHELL_URLS = [/*FILES*/].map(function (p) { return new URL(p, SCOPE).toString(); });
 
-const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'i.postimg.cc'];
+const RUNTIME_HOSTS = ['i.postimg.cc'];
 // External data/media APIs the page already resolves offline-first via
 // IndexedDB (or, for audio, intentionally requires a live connection —
 // see AUDIO POLICY in the project brief). Never intercepted here.
-const PASSTHROUGH_HOSTS = ['api.alquran.cloud', 'cdn.jsdelivr.net', 'api.islamic.app', 'cdn.islamic.network'];
+const PASSTHROUGH_HOSTS = ['api.alquran.cloud', 'cdn.jsdelivr.net', 'api.islamic.app', 'cdn.islamic.network', 'api.quran.com', 'audio.qurancdn.com'];
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
@@ -119,7 +100,7 @@ function networkFirstShell(request) {
       if (settled) return;
       caches.match(request).then(function (cached) {
         settled = true;
-        resolve(cached || caches.match(new URL('index.html', SCOPE).toString()));
+        resolve(cached || caches.match(new URL('', SCOPE).toString()));
       });
     });
   });
@@ -140,7 +121,7 @@ function cacheFirstStatic(request) {
   });
 }
 
-// Stale-while-revalidate for Google Fonts + the existing remote logo —
+// Stale-while-revalidate for the existing remote logo —
 // best-effort offline availability for branding/typography without
 // ever blocking on them.
 function staleWhileRevalidate(request) {
@@ -168,6 +149,9 @@ self.addEventListener('fetch', function (event) {
   // Let the site's own offline-first (IndexedDB) data layer handle these —
   // do not cache/intercept at the service-worker level.
   if (PASSTHROUGH_HOSTS.indexOf(url.hostname) !== -1) return;
+
+  // Word-by-word data is stored by the reader itself.
+  if (url.pathname.indexOf('/api/') === 0) return;
 
   if (isNavigationRequest(request)) {
     event.respondWith(networkFirstShell(request));

@@ -129,7 +129,7 @@
     pane.querySelectorAll('.ayah-block:not([data-loi-verified])').forEach(function (block) {
       block.setAttribute('data-loi-verified', '1');
       var numEl = block.querySelector('.ayah-num-badge');
-      var num = numEl ? numEl.textContent.trim() : '';
+      var num = block.getAttribute('data-n') || (numEl ? numEl.textContent.trim() : '');
       var actions = block.querySelector('.ayah-actions');
       if (!actions) return;
       var id = 'quran:' + (typeof currentSurah !== 'undefined' && currentSurah ? currentSurah.n : '0') + ':' + num;

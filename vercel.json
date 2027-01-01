@@ -5,6 +5,7 @@
   "buildCommand": "node scripts/build.js",
   "outputDirectory": "dist",
   "cleanUrls": true,
+  "rewrites": [{ "source": "/api/quran/:path*", "destination": "https://api.quran.com/api/v4/:path*" }],
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Frame-Options", "value": "DENY" },

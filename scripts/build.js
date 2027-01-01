@@ -10,11 +10,31 @@ const site = (env.SITE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && 'https://' +
 
 fs.mkdirSync(out, { recursive: true });
 ['assets', 'icons'].forEach((d) => fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true }));
-fs.readdirSync(root).filter((f) => /\.(html|webmanifest)$/.test(f) || ['service-worker.js', 'offline-db.js', 'offline-manager.js', 'robots.txt'].includes(f))
-  .forEach((f) => {
-    if (!f.endsWith('.html')) return fs.copyFileSync(path.join(root, f), path.join(out, f));
-    fs.writeFileSync(path.join(out, f), fs.readFileSync(path.join(root, f), 'utf8').split(DEFAULT_URL).join(site));
-  });
+['service-worker.js', 'offline-db.js', 'offline-manager.js', 'manifest.webmanifest'].forEach((f) => fs.copyFileSync(path.join(root, f), path.join(out, f)));
+
+// One HTML file per page: same markup, with that page's address, title and visible sections.
+const routes = require('../assets/js/routes.js');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').split(DEFAULT_URL).join(site);
+const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const put = (s, re, v) => { if (!re.test(s)) throw new Error('Not found in index.html: ' + re); return s.replace(re, v); };
+function page(id) {
+  const r = routes[id], url = site + r.path, title = attr(id === 'home' ? r.title[0] : r.title[0] + ' | Land of Islam'), desc = attr(r.desc);
+  let p = html.replace(/<section([^>]*?) data-route="([^"]*)"/g, (m, a, list) => m + (list.split(' ').includes(id) ? '' : ' hidden'));
+  p = put(p, /<title>[^<]*<\/title>/, '<title>' + title + '</title>');
+  p = put(p, /(<meta name="description" content=")[^"]*/, '$1' + desc);
+  p = put(p, /(<link rel="canonical" href=")[^"]*/, '$1' + url);
+  p = put(p, /(<meta property="og:url" content=")[^"]*/, '$1' + url);
+  ['property="og:title"', 'name="twitter:title"'].forEach((k) => { p = put(p, new RegExp('(<meta ' + k + ' content=")[^"]*'), '$1' + title); });
+  ['property="og:description"', 'name="twitter:description"'].forEach((k) => { p = put(p, new RegExp('(<meta ' + k + ' content=")[^"]*'), '$1' + desc); });
+  return put(p, /<body /, '<body data-page="' + id + '" ');
+}
+Object.keys(routes).forEach((id) => fs.writeFileSync(path.join(out, (id === 'home' ? 'index' : id) + '.html'), page(id)));
+// Unknown addresses: the home page's menu with a short message.
+fs.writeFileSync(path.join(out, '404.html'), page('home').replace('<head>', '<head><base href="/"><meta name="robots" content="noindex">').replace(/<body data-page="home"/, '<body data-missing data-page="home"'));
+fs.writeFileSync(path.join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  Object.values(routes).map((r) => '  <url><loc>' + site + r.path + '</loc></url>').join('\n') + '\n</urlset>\n');
+fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + site + '/sitemap.xml\n');
+
 fs.writeFileSync(path.join(out, 'assets/js/env.js'), 'window.LOI_ENV = ' + JSON.stringify({
   SITE_URL: site,
   WHATSAPP_NUMBER: (env.WHATSAPP_NUMBER || '').replace(/\D/g, ''),
@@ -22,4 +42,12 @@ fs.writeFileSync(path.join(out, 'assets/js/env.js'), 'window.LOI_ENV = ' + JSON.
   SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY || '',
   GOOGLE_OAUTH_ENABLED: env.GOOGLE_OAUTH_ENABLED === 'true' ? 'true' : 'false'
 }, null, 2) + ';\n');
+// Offline support: list every file and name the cache after their contents.
+const files = [];
+(function walk(dir) { fs.readdirSync(path.join(out, dir), { withFileTypes: true }).forEach((e) => { const p = dir + e.name; if (e.isDirectory()) walk(p + '/'); else files.push(p); }); })('');
+const shell = files.filter((f) => /^(assets|icons)\/|^offline-|^manifest/.test(f)).sort();
+const hash = require('crypto').createHash('sha256');
+shell.concat('index.html').forEach((f) => hash.update(f).update(fs.readFileSync(path.join(out, f))));
+const sw = path.join(out, 'service-worker.js');
+fs.writeFileSync(sw, put(put(fs.readFileSync(sw, 'utf8'), /const VERSION = 'dev'/, "const VERSION = '" + hash.digest('hex').slice(0, 12) + "'"), /\/\*FILES\*\//, [''].concat(shell).map((f) => JSON.stringify(f)).join(', ')));
 console.log('Built dist/ for ' + site);

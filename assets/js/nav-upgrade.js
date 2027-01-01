@@ -50,7 +50,7 @@
     var learnBtn = bar.querySelector('[data-bn="learn"]');
     if (learnBtn) learnBtn.addEventListener('click', function (e) {
       e.preventDefault();
-      document.getElementById('learn') && document.getElementById('learn').scrollIntoView({ behavior: 'smooth' });
+      LOIPages.go('learn');
     });
 
     var anchorBtns = bar.querySelectorAll('a[href^="#"]');

@@ -76,6 +76,10 @@
     host.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { dailyTab = b.getAttribute('data-tab'); renderDailyWidget(); }); });
     loadDailyContent();
   }
+  function imageButton(el, item) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost daily-image'; b.textContent = LOI.pick('ছবি বানিয়ে শেয়ার করুন', 'Share as an image', 'شارك كصورة');
+    b.addEventListener('click', function () { LOIShareImage.open(item); }); el.appendChild(b);
+  }
   async function loadDailyContent() {
     var el = document.getElementById('loiDailyBody');
     if (!el) return;
@@ -87,17 +91,19 @@
         var ayahs = await fetchSurahAyahs(s.n);
         var a = ayahs[dayIndex(ayahs.length)];
         var name = safe(function () { return surahDisplayName(s); }, 'Surah ' + s.n);
-        el.innerHTML = '<div class="ar arabic">' + a.ar + '</div><div>' + esc(a.en) + '</div><div>' + esc(a.bn) + '</div>' +
+        el.innerHTML = '<div class="ar arabic">' + a.ar + '</div><div>' + esc(LOI.pick(a.bn, a.en, '')) + '</div>' +
           '<div class="loi-evidence-ref">' + esc(name) + ' ' + s.n + ':' + a.num + '</div>' +
           window.LOIVerify.badgeFor('quran:' + s.n + ':' + a.num, 'source_pending', name + ' ' + s.n + ':' + a.num);
+        imageButton(el, { ar: a.ar, tr: LOI.pick(a.bn, a.en, ''), ref: LOI.pick('সূরা ', 'Surah ', 'سورة ') + name + ' ' + LOI.digits(s.n + ':' + a.num) });
       } else if (dailyTab === 'hadith') {
         var refs = safe(function () { return HADITH_REFS; }, []);
         if (!refs.length) throw new Error('no data');
         var ref = refs[dayIndex(refs.length)];
         var h = await fetchHadith(ref);
-        el.innerHTML = '<div class="ar arabic">' + h.ar + '</div><div>' + esc(h.en) + '</div>' +
+        el.innerHTML = '<div class="ar arabic">' + h.ar + '</div><div>' + esc(LOI.pick(h.bn || h.en, h.en, '')) + '</div>' +
           '<div class="loi-evidence-ref">' + esc(h.collection) + ' #' + h.number + (h.grade ? ' • ' + esc(h.grade) : '') + '</div>' +
           window.LOIVerify.badgeFor('hadith:' + ref.collection + ':' + ref.number, 'source_pending', h.collection + ' #' + h.number);
+        imageButton(el, { ar: h.ar, tr: LOI.pick(h.bn || h.en, h.en, ''), ref: h.collection + ' ' + LOI.digits(h.number) });
       } else {
         var cats = safe(function () { return DUA_CATS; }, []);
         if (!cats.length) throw new Error('no data');
@@ -108,6 +114,7 @@
         el.innerHTML = '<div class="ar arabic">' + d.ar + '</div><div>' + esc(d.en) + '</div>' +
           '<div class="loi-evidence-ref">' + esc(d.source || 'Hisn al-Muslim') + '</div>' +
           window.LOIVerify.badgeFor('dua:' + DUA_SHORTCUTS[cat] + ':' + di, 'source_pending', d.source || 'Hisn al-Muslim');
+        imageButton(el, { ar: d.ar, tr: LOI.pick(d.bn || d.en, d.en, ''), ref: d.source || LOI.pick('হিসনুল মুসলিম', 'Hisn al-Muslim', 'حصن المسلم') });
       }
     } catch (e) {
       el.innerHTML = '<p style="color:var(--text-faint);">' + tr('home_daily_offline') + '</p>';

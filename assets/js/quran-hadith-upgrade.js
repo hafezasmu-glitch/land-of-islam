@@ -21,7 +21,7 @@
   var LASTREAD_KEY = 'loi_quran_last_read';
   var NOTES_KEY = 'loi_quran_ayah_notes';
 
-  var defaultPrefs = { arFont: 28, lineHeight: 2.1, trFont: 15, showBn: true, showEn: true, arabicOnly: false, reciter: 'ar.alafasy', speed: 1, repeat: 1, sleepMin: 0, memorize: false };
+  var defaultPrefs = { arFont: 34, lineHeight: 2.2, trFont: 18, showBn: !(typeof LANG !== 'undefined' && LANG === 'en'), showEn: !(typeof LANG !== 'undefined' && LANG === 'bn'), arabicOnly: false, reciter: 'ar.alafasy', speed: 1, repeat: 1, sleepMin: 0, memorize: false };
   function loadPrefs() { try { return Object.assign({}, defaultPrefs, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); } catch (e) { return Object.assign({}, defaultPrefs); } }
   function savePrefs(p) { try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) {} }
   var prefs = loadPrefs();
@@ -43,14 +43,14 @@
       '<button type="button" class="rt-btn" id="rtMemorize">' + tr('reader_memorize_mode') + '</button>' +
     '</div>' +
     '<div class="loi-reader-panel" id="readerSettingsPanel">' +
-      '<div class="rp-row"><span>' + tr('reader_font_size') + '</span><input type="range" id="rpArFont" min="18" max="44" value="' + prefs.arFont + '"></div>' +
+      '<div class="rp-row"><span>' + tr('reader_font_size') + '</span><input type="range" id="rpArFont" min="22" max="60" value="' + prefs.arFont + '"></div>' +
       '<div class="rp-row"><span>' + tr('reader_line_height') + '</span><input type="range" id="rpLineHeight" min="15" max="30" value="' + Math.round(prefs.lineHeight * 10) + '"></div>' +
-      '<div class="rp-row"><span>' + tr('reader_translation_size') + '</span><input type="range" id="rpTrFont" min="12" max="22" value="' + prefs.trFont + '"></div>' +
+      '<div class="rp-row"><span>' + tr('reader_translation_size') + '</span><input type="range" id="rpTrFont" min="14" max="28" value="' + prefs.trFont + '"></div>' +
       '<div class="rp-row"><span>' + tr('reader_translation_toggle') + '</span><span><label style="margin-inline-end:10px;"><input type="checkbox" id="rpShowBn" ' + (prefs.showBn ? 'checked' : '') + '> বাং</label><label><input type="checkbox" id="rpShowEn" ' + (prefs.showEn ? 'checked' : '') + '> EN</label></span></div>' +
       '<div class="rp-row"><span>' + tr('reader_reciter') + '</span><select id="rpReciter">' + RECITERS.map(function (r) { return '<option value="' + r.id + '"' + (prefs.reciter === r.id ? ' selected' : '') + '>' + r.label + '</option>'; }).join('') + '</select></div>' +
       '<div class="rp-row"><span>' + tr('reader_speed') + '</span><select id="rpSpeed">' + [0.75, 1, 1.25, 1.5, 2].map(function (s) { return '<option value="' + s + '"' + (prefs.speed === s ? ' selected' : '') + '>' + s + '×</option>'; }).join('') + '</select></div>' +
       '<div class="rp-row"><span>' + tr('reader_repeat') + '</span><select id="rpRepeat">' + [1, 3, 5, 10, 'inf'].map(function (n) { return '<option value="' + n + '"' + (String(prefs.repeat) === String(n) ? ' selected' : '') + '>' + (n === 'inf' ? tr('reader_repeat_continuous') : n) + '</option>'; }).join('') + '</select></div>' +
-      '<div class="rp-row"><span>' + tr('reader_sleep_timer') + '</span><select id="rpSleep">' + [0, 5, 10, 15, 30].map(function (m) { return '<option value="' + m + '"' + (prefs.sleepMin === m ? ' selected' : '') + '>' + (m === 0 ? tr('reader_sleep_off') : m + ' min') + '</option>'; }).join('') + '</select></div>' +
+      '<div class="rp-row"><span>' + tr('reader_sleep_timer') + '</span><select id="rpSleep">' + [0, 5, 10, 15, 30].map(function (m) { return '<option value="' + m + '"' + (prefs.sleepMin === m ? ' selected' : '') + '>' + (m === 0 ? tr('reader_sleep_off') : LOI.digits(m) + LOI.pick(' মিনিট', ' min', ' دقيقة')) + '</option>'; }).join('') + '</select></div>' +
     '</div>';
   }
 
@@ -124,18 +124,21 @@
 
   var origPlayAyahAudio = window.playAyahAudio;
   window.playAyahAudio = function (globalNum, btn) {
+    var wasOn = btn && btn.classList.contains('on');
     if (window.currentAyahAudio) { try { window.currentAyahAudio.pause(); } catch (e) {} window.currentAyahAudio = null; }
+    document.querySelectorAll('.ayah-play.on').forEach(function (b) { b.classList.remove('on'); });
+    if (wasOn) return;
     var playsLeft = prefs.repeat === 'inf' ? Infinity : (parseInt(prefs.repeat, 10) || 1);
-    var original = btn ? btn.textContent : '';
     function playOnce() {
       var audio = new Audio(window.ayahAudioUrl(globalNum));
       audio.playbackRate = prefs.speed || 1;
       window.currentAyahAudio = audio;
       audio.play().catch(function () { window.showToast && showToast(tr('audio_load_fail')); });
-      if (btn) btn.textContent = '⏸';
+      if (btn) btn.classList.add('on');
+      audio.addEventListener('pause', function () { if (!audio.ended && btn) btn.classList.remove('on'); });
       audio.addEventListener('ended', function () {
         playsLeft--;
-        if (playsLeft > 0) { playOnce(); } else if (btn) { btn.textContent = original; }
+        if (playsLeft > 0) { playOnce(); } else if (btn) { btn.classList.remove('on'); }
       });
     }
     playOnce();
@@ -215,7 +218,7 @@
       var actions = block.querySelector('.ayah-actions');
       var numEl = block.querySelector('.ayah-num-badge');
       if (!actions || !numEl || typeof currentSurah === 'undefined' || !currentSurah) return;
-      var id = 'q-' + currentSurah.n + '-' + numEl.textContent.trim();
+      var id = 'q-' + currentSurah.n + '-' + (block.getAttribute('data-n') || numEl.textContent.trim());
       var notes = loadAyahNotes();
       var btn = document.createElement('button');
       btn.setAttribute('aria-label', 'Note');
