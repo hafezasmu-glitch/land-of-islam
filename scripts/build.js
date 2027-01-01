@@ -44,7 +44,7 @@ fs.writeFileSync(path.join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="U
   Object.values(routes).filter((r) => !r.own).map((r) => '  <url><loc>' + site + r.path + '</loc></url>').join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + site + '/sitemap.xml\n');
 
-fs.writeFileSync(path.join(out, 'assets/js/env.js'), 'window.LOI_ENV = ' + JSON.stringify({
+fs.writeFileSync(path.join(out, 'assets/js/env.js'), 'self.LOI_ENV = ' + JSON.stringify({
   SITE_URL: site,
   WHATSAPP_NUMBER: (env.WHATSAPP_NUMBER || '').replace(/\D/g, ''),
   SUPABASE_URL: env.SUPABASE_URL || SUPABASE_URL,

@@ -170,3 +170,38 @@ self.addEventListener('fetch', function (event) {
   // Any other cross-origin GET we don't specifically know about: leave
   // it to the network exactly as before this upgrade (no behavior change).
 });
+
+/* ---------- Prayer reminders (assets/js/reminders.js, supabase/functions/salah-push) ---------- */
+importScripts('/assets/js/env.js', '/assets/js/salah-words.js');
+
+self.addEventListener('push', function (event) {
+  let d = {};
+  try { d = event.data.json(); } catch (e) {}
+  const l = Math.max(0, ['bn', 'en', 'ar'].indexOf(d.l)), n = self.LOISalahWords.note(d.k, d.n, d.d, l), prayer = d.n === 'begin' || d.n === 'late';
+  event.waitUntil(self.registration.showNotification(n.title, {
+    body: n.body, lang: ['bn', 'en', 'ar'][l], dir: l === 2 ? 'rtl' : 'ltr', icon: '/icons/icon-192.png', badge: '/icons/badge-96.png',
+    tag: 'loi-salah', renotify: true, timestamp: Date.now(), data: { k: prayer ? d.k : '', d: d.d },
+    actions: prayer ? [{ action: 'done', title: self.LOISalahWords.done[l] }] : []
+  }));
+});
+
+// "I have prayed": remembered for the dashboard (which reads it on the next visit) and no second reminder for that prayer.
+function prayed(d) {
+  const env = self.LOI_ENV;
+  return Promise.all([
+    caches.open('loi-prayed').then(function (c) { return c.put('/prayed/' + d.d + '/' + d.k, new Response('1')); })
+      .then(function () { return self.clients.matchAll({ type: 'window' }); }).then(function (all) { all.forEach(function (c) { c.postMessage('loi-prayed'); }); }),
+    self.registration.pushManager.getSubscription().then(function (s) {
+      return s && fetch(env.SUPABASE_URL + '/rest/v1/rpc/loi_push_done', { method: 'POST', headers: { apikey: env.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_endpoint: s.endpoint, p_day: d.d, p_prayer: d.k }) });
+    }).catch(function () {})
+  ]);
+}
+self.addEventListener('notificationclick', function (event) {
+  const d = event.notification.data || {};
+  event.notification.close();
+  if (event.action === 'done' && d.k) { event.waitUntil(prayed(d)); return; }
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (all) {
+    const open = all.filter(function (c) { return new URL(c.url).pathname === '/dashboard'; })[0];
+    return open ? open.focus() : self.clients.openWindow('/dashboard');
+  }));
+});

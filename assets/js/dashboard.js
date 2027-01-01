@@ -92,7 +92,8 @@
   function draw() {
     if (!here()) return;
     var t0 = S.today(); if (!sel || sel > t0 || sel < S.add(t0, -6)) sel = t0;
-    root.innerHTML = hero() + '<div class="container">' + prayers() + '<div class="db-two">' + goOn() + saved() + '</div>' + badges() + account() + '</div>';
+    root.innerHTML = hero() + '<div class="container">' + prayers() + '<section class="db-part db-remind"></section><div class="db-two">' + goOn() + saved() + '</div>' + badges() + account() + '</div>';
+    LOIReminders.mount(root.querySelector('.db-remind'));
     LOIQuizBadge.shelf(root.querySelector('#dbShelf'));
     drawn = mark(); left();
   }
@@ -104,7 +105,7 @@
     if (k) {
       var on = !S.done(sel, k);
       if (!S.mark(sel, k, on)) return showToast(P('এই ব্রাউজারে হিসাব সংরক্ষণ করা যাচ্ছে না।', 'This browser does not allow saving.', 'لا يمكن الحفظ في هذا المتصفح.'));
-      b.setAttribute('aria-pressed', on); b.querySelector('small').textContent = state(on); return soft();
+      b.setAttribute('aria-pressed', on); b.querySelector('small').textContent = state(on); document.dispatchEvent(new CustomEvent('loi:salah')); return soft();
     }
     if (b.hasAttribute('data-day') || d === 'today') {
       sel = b.getAttribute('data-day') || S.today(); root.querySelector('.db-wall').innerHTML = S.FIVE.map(door).join(''); soft();

@@ -4,6 +4,11 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## Prayer reminders (1 January 2027)
+- Visitors can turn on notifications for the prayers they choose, on the dashboard (`assets/js/reminders.js`). One when the time begins, and a second before it ends unless the prayer is marked: 30 minutes before the end, 20 for Fajr, and two and a half hours after Isha begins. The words are in `assets/js/salah-words.js`.
+- The device works out the times and sends the moments of the next 30 days; every visit renews them. After 30 days without a visit one last notification asks to open the site.
+- Supabase: migration 0007 (tables in the schema `private`, a job every minute) and the Edge Function `supabase/functions/salah-push`, which makes its own keys on its first run. To deploy it again: `supabase functions deploy salah-push --no-verify-jwt`.
+
 ## Dashboard as a profile page (1 January 2027)
 - `/dashboard` replaces the dashboard window (`assets/js/dashboard.js`, `assets/css/dashboard.css`): name and picture before the homepage mosque, today's five prayers as doorways that light up, the last seven days, what to go on with, saved items, badges and the account. Kept out of search engines.
 - `assets/js/profile.js`: name and picture, saved as `loi_profile`. The picture is made small in the browser and kept with the saved items, so there is no public file. Without an own picture the one from Google is shown.
