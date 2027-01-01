@@ -1,5 +1,5 @@
 // Every page of the site. The browser router and scripts/build.js both read this list.
-// name = short menu text, title = page title, desc = text for search engines (Bangla).
+// name = short menu text, title = page title, desc = text for search engines (Bangla), own = personal page, kept out of search engines.
 var LOI_ROUTES = {
   home: { path: '/', name: ['হোম', 'Home', 'الرئيسية'], title: ['Land of Islam: কুরআন, হাদীস, দোয়া ও নামাজের সময়', 'Land of Islam: Quran, hadith, dua and prayer times', 'أرض الإسلام: القرآن والحديث والدعاء ومواقيت الصلاة'], desc: 'বাংলা, ইংরেজি ও আরবিতে কুরআন, ছয়টি হাদীস গ্রন্থ, দোয়া, নামাজের সময়, কিবলা ও ইসলামের ইতিহাস। বিনামূল্যে পড়ুন।' },
   quran: { path: '/quran', name: ['কুরআন', 'Quran', 'القرآن'], title: ['কুরআন: আরবি, বাংলা ও ইংরেজি অনুবাদ', 'Quran with Bangla and English translation', 'القرآن الكريم مع الترجمة'], desc: '১১৪টি সূরা আরবি, বাংলা ও ইংরেজি অনুবাদ, শব্দে শব্দে অর্থ, তাজবীদের রং ও একাধিক ক্বারীর তিলাওয়াতসহ পড়ুন।' },
@@ -19,6 +19,7 @@ var LOI_ROUTES = {
   hifz: { path: '/hifz', name: ['হিফজ ও রিভিশন', 'Hifz and revision', 'الحفظ والمراجعة'], title: ['হিফজ ও রিভিশন পরিকল্পনা', 'Hifz and revision planner', 'خطة الحفظ والمراجعة'], desc: 'মুখস্থ করা আয়াত যোগ করুন, কোন দিন কোন অংশ রিভিশন করতে হবে তা জেনে নিন।' },
   zakat: { path: '/zakat', name: ['যাকাত ক্যালকুলেটর', 'Zakat calculator', 'حاسبة الزكاة'], title: ['যাকাত ক্যালকুলেটর', 'Zakat calculator', 'حاسبة الزكاة'], desc: 'সোনা, রুপা, নগদ টাকা ও ব্যবসার সম্পদ থেকে আপনার যাকাত হিসাব করুন।' },
   videos: { path: '/videos', name: ['ভিডিও', 'Videos', 'الفيديو'], title: ['ইসলামিক ভিডিও লাইব্রেরি', 'Islamic video library', 'مكتبة الفيديو'], desc: 'Land of Islam-এর ইসলামিক ভিডিও এক জায়গায়।' },
+  dashboard: { path: '/dashboard', own: true, name: ['আমার ড্যাশবোর্ড', 'My dashboard', 'لوحتي'], title: ['আমার ড্যাশবোর্ড', 'My dashboard', 'لوحتي'], desc: 'আপনার প্রোফাইল, আজকের নামাজ, কুরআন পড়ার অগ্রগতি ও সংরক্ষিত সবকিছু এক জায়গায়।' },
   about: { path: '/about', name: ['আমাদের সম্পর্কে', 'About', 'من نحن'], title: ['আমাদের সম্পর্কে', 'About us', 'من نحن'], desc: 'Land of Islam কী এবং কেন তৈরি করা হয়েছে।' },
   contact: { path: '/contact', name: ['যোগাযোগ', 'Contact', 'اتصل بنا'], title: ['যোগাযোগ করুন', 'Contact us', 'اتصل بنا'], desc: 'মতামত, পরামর্শ বা ভুল সংশোধনের জন্য যোগাযোগ করুন।' },
   privacy: { path: '/privacy', name: ['গোপনীয়তা নীতি', 'Privacy policy', 'سياسة الخصوصية'], title: ['গোপনীয়তা নীতি', 'Privacy policy', 'سياسة الخصوصية'], desc: 'Land of Islam কোন তথ্য রাখে, কেন রাখে এবং কীভাবে তা মুছে ফেলবেন।' },

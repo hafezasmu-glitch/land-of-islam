@@ -33,6 +33,7 @@ function page(id) {
   ['property="og:title"', 'name="twitter:title"'].forEach((k) => { p = put(p, new RegExp('(<meta ' + k + ' content=")[^"]*'), '$1' + title); });
   ['property="og:description"', 'name="twitter:description"'].forEach((k) => { p = put(p, new RegExp('(<meta ' + k + ' content=")[^"]*'), '$1' + desc); });
   if (id === 'privacy' || id === 'terms') p = put(p, new RegExp('<div id="' + id + 'Root">'), (m) => m + legal.html(id, 0));
+  if (r.own) p = put(p, /(<meta name="robots" content=")[^"]*/, '$1noindex');
   if (id !== 'home') p = put(p, /<link rel="preload"[^>]*noto-serif-bengali[^>]*>\n/, ''); // only the home headline uses this font
   return put(p, /<body /, '<body data-page="' + id + '" ');
 }
@@ -40,7 +41,7 @@ Object.keys(routes).forEach((id) => fs.writeFileSync(path.join(out, (id === 'hom
 // Unknown addresses: the home page's menu with a short message.
 fs.writeFileSync(path.join(out, '404.html'), page('home').replace('<head>', '<head><base href="/"><meta name="robots" content="noindex">').replace(/<body data-page="home"/, '<body data-missing data-page="home"'));
 fs.writeFileSync(path.join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  Object.values(routes).map((r) => '  <url><loc>' + site + r.path + '</loc></url>').join('\n') + '\n</urlset>\n');
+  Object.values(routes).filter((r) => !r.own).map((r) => '  <url><loc>' + site + r.path + '</loc></url>').join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + site + '/sitemap.xml\n');
 
 fs.writeFileSync(path.join(out, 'assets/js/env.js'), 'window.LOI_ENV = ' + JSON.stringify({

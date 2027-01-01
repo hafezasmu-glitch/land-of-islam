@@ -1,0 +1,82 @@
+/* The visitor's dashboard: a portrait in a mihrab arch before the homepage mosque, and the same mosque's
+   terracotta wall with five doorways, one for each prayer. A doorway lights up when the prayer is done. */
+:root{--arch:polygon(0 100%,0 42%,2% 34%,8% 25%,18% 17%,31% 10%,42% 5%,50% 0,58% 5%,69% 10%,82% 17%,92% 25%,98% 34%,100% 42%,100% 100%);}
+body[data-page="dashboard"] #dashboard{padding-top:0!important;}
+
+/* ---------- Picture and name ---------- */
+.pf-face{position:relative;display:grid;place-items:center;width:100%;height:100%;overflow:hidden;background:#0B5A4E;color:#FFE6AE;}
+.pf-face b{font-weight:650;line-height:1;} .pf-face svg{width:46%;height:auto;stroke-width:1.3;}
+.pf-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.nav-auth-btn .pf-face{width:28px;height:28px;border-radius:50%;margin-block:-4px;margin-inline-start:-6px;flex:none;font-size:.9rem;}
+.db-hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:136px 0 52px;background:linear-gradient(var(--sky1),var(--sky2) 50%,var(--sky3) 96%);}
+.db-scene{position:absolute;inset:0;z-index:-1;}
+.db-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 78%;}
+.db-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,20,40,.78),rgba(4,20,40,.5) 46%,rgba(4,20,40,.06) 78%);}
+[dir="rtl"] .db-scene{transform:scaleX(-1);}
+.db-who{display:flex;align-items:center;gap:36px;}
+.db-portrait{flex:none;width:196px;aspect-ratio:4/5;padding:6px;background:#FFD98A;clip-path:var(--arch);}
+.db-portrait .pf-face{clip-path:var(--arch);font-size:5.4rem;} .db-portrait .pf-face b{transform:translateY(12%);}
+.db-id{min-width:0;} .db-id p{font-size:1.12rem;text-shadow:0 1px 10px rgba(0,20,50,.5);}
+.db-id h1{font-size:clamp(2.1rem,5vw,3.9rem);font-weight:700;line-height:1.2;overflow-wrap:anywhere;text-wrap:balance;text-align:start;text-shadow:0 2px 20px rgba(0,20,50,.45);}
+.db-act{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;}
+
+/* ---------- The five prayers ---------- */
+.db-salah{padding:56px 0 0!important;min-height:0!important;}
+.db-words{min-height:118px;} .db-words h2{font-size:clamp(1.55rem,3.3vw,2.5rem);font-weight:650;line-height:1.35;max-width:24em;text-wrap:balance;}
+.db-words p{font-size:1.12rem;color:var(--text-dim);margin-top:8px;font-variant-numeric:tabular-nums;}
+.db-link{font:inherit;font-weight:600;color:var(--accent-2);font-weight:600;text-decoration:underline;text-underline-offset:4px;min-height:32px;}
+.db-wall{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,2.4vw,30px);margin-top:26px;padding:42px clamp(14px,3.4vw,44px) 26px;border-radius:20px;color:#fff;
+  background:linear-gradient(#5E2817,#5E2817) 0 16px/100% 3px no-repeat,linear-gradient(#5E2817,#5E2817) 0 23px/100% 3px no-repeat,linear-gradient(#9A4B2E,#7D3822);}
+.db-door{display:flex;flex-direction:column;align-items:center;color:#fff;text-align:center;border-radius:12px;line-height:1.4;}
+.db-door:focus-visible,.db-week button:focus-visible{outline-color:#FFD98A;outline-offset:5px;}
+.db-arch{position:relative;display:grid;place-items:center;width:100%;max-width:150px;aspect-ratio:1/1.28;margin-bottom:12px;clip-path:var(--arch);background:#5E2817;}
+.db-arch::before,.db-arch::after{content:"";position:absolute;inset:6px 6px 0;clip-path:var(--arch);}
+.db-arch::before{background:linear-gradient(#260F0B,#3B1D18);}
+.db-arch::after{background:radial-gradient(90% 75% at 50% 78%,#FFF3CF,#FFCF73 46%,#E08A35);opacity:0;transition:opacity .7s ease;}
+.db-door[aria-pressed="true"] .db-arch::after{opacity:1;}
+.db-arch svg{position:relative;z-index:1;width:36%;height:auto;margin-top:22%;color:#5E2817;stroke-width:2.4;opacity:0;transform:scale(.6);transition:opacity .35s .25s,transform .35s .25s;}
+.db-door[aria-pressed="true"] svg{opacity:1;transform:none;}
+.db-door.is-now .db-arch{background:#FFD98A;}
+.db-door:not([disabled]):hover .db-arch::before{background:linear-gradient(#3B1D18,#7A4020);}
+.db-door b{font-size:1.24rem;font-weight:650;} .db-door span:not(.db-arch){font-size:1.1rem;font-variant-numeric:tabular-nums;} .db-door small{font-size:.95rem;color:#FFE3CF;}
+.db-door[disabled]{cursor:default;} .db-door[disabled] .db-arch{opacity:.55;}
+.db-week{list-style:none;padding:0;margin-top:18px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
+.db-week button{width:100%;min-height:64px;padding:8px 4px;border-radius:12px;color:var(--text);font-size:1rem;} .db-week button:hover{background:var(--surface-strong);}
+.db-week [aria-pressed="true"]{background:var(--surface-strong);font-weight:650;}
+.db-week i{display:flex;justify-content:center;gap:4px;margin-top:8px;} .db-week u{width:10px;height:14px;background:color-mix(in srgb,var(--text) 20%,transparent);clip-path:var(--arch);} .db-week .on{background:#D9852F;}
+.db-place{margin-top:14px;color:var(--text-dim);} .db-place a{color:var(--accent-2);font-weight:600;display:inline-block;padding:6px 0;}
+
+/* ---------- The rest ---------- */
+body:not([data-page="home"]) #dashboard .db-part{padding:0;min-height:0;}
+.db-two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;margin-top:64px;align-items:start;}
+.db-part h2,.db-badges .qa-h2{font-size:1.55rem;font-weight:650;margin-bottom:14px;text-align:start;} .db-part h3:not(.qa-h2){font-size:1.1rem;margin-bottom:10px;} .db-part h3 small{color:var(--text-dim);font-weight:500;}
+.db-rows li{padding:16px 0;} .db-rows li>div{min-width:0;} .db-rows li b{font-size:1.14rem;} .db-rows small{font-size:1rem;} .db-rows .btn{flex:none;}
+.db-ayahs{display:flex;flex-wrap:wrap;gap:8px;} .db-ayahs button{min-height:44px;padding:8px 16px;border-radius:10px;background:var(--surface-strong);color:var(--text);font-weight:550;} .db-ayahs button:hover{background:color-mix(in srgb,var(--accent-2) 22%,var(--surface-strong));}
+.db-part summary{cursor:pointer;padding:12px 0;color:var(--accent-2);font-weight:600;}
+.db-counts{list-style:none;padding:0;margin-top:14px;} .db-counts li+li{border-top:1px solid var(--border);} .db-counts button,.db-counts div{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;color:var(--text);font-size:1.06rem;text-align:start;} .db-counts button:hover span{color:var(--accent-2);} .db-counts b{font-size:1.25rem;font-weight:650;}
+.db-badges,.db-account{margin-top:64px;} .db-badges .qb-shelf{grid-template-columns:repeat(auto-fill,minmax(150px,190px));} .db-badges>.btn{margin-top:14px;}
+.db-account{border-top:1px solid var(--border);padding-top:36px!important;} .db-account>p{max-width:62ch;color:var(--text-dim);margin-top:6px;} .db-account .loi-auth-error{font-size:1rem;margin:16px 0 0;color:var(--text);}
+.db-delete{color:#B93838;background:none;} html[data-theme="dark"] .db-delete{color:#F08A8A;}
+
+/* ---------- Editing the profile ---------- */
+.pf-dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:28px;border:0;border-radius:20px;background:var(--bg);color:var(--text);overflow-y:auto;}
+.pf-dialog::backdrop{background:rgba(3,14,16,.72);}
+.pf-dialog h2{font-size:1.5rem;margin-bottom:20px;} .pf-photo{display:flex;gap:22px;align-items:center;margin-bottom:22px;}
+.pf-arch{flex:none;width:150px;aspect-ratio:4/5;clip-path:var(--arch);background:#0B5A4E;} .pf-arch .pf-face{font-size:4rem;} .pf-arch .pf-face b{transform:translateY(12%);} .pf-arch canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;}
+.pf-tools{display:grid;gap:10px;min-width:0;flex:1;} .pf-tools .btn{justify-content:center;} .pf-tools input[type="file"]{position:absolute;opacity:0;width:1px;height:1px;} .pf-tools label:focus-within{outline:3px solid var(--accent);outline-offset:3px;}
+.pf-tools .field{font-size:.95rem;} .pf-tools input[type="range"]{appearance:auto;-webkit-appearance:auto;min-height:32px;padding:0;border:0;accent-color:var(--accent-2);}
+.pf-err{color:#B93838;font-weight:600;margin-top:10px;} .pf-err:empty{display:none;} html[data-theme="dark"] .pf-err{color:#F08A8A;}
+.pf-go{display:flex;gap:12px;margin-top:20px;} .pf-go .btn{flex:1;justify-content:center;}
+
+@media(max-width:860px){.db-two{grid-template-columns:minmax(0,1fr);gap:48px;margin-top:48px;} .db-badges,.db-account{margin-top:48px;}}
+@media(max-width:600px){
+  .db-hero{padding:96px 0 30px;} .db-scene::after{background:linear-gradient(rgba(4,20,40,.5),rgba(4,20,40,.56));}
+  .db-who{gap:18px;} .db-portrait{width:116px;padding:4px;} .db-portrait .pf-face{font-size:3.2rem;} .db-id p{font-size:1rem;}
+  .db-act{margin-top:14px;gap:8px;} .db-hero .btn{padding:10px 16px;min-height:44px;}
+  .db-salah{padding-top:32px!important;} .db-words{min-height:104px;}
+  .db-wall{padding:38px 8px 20px;gap:5px;border-radius:16px;} .db-arch::before,.db-arch::after{inset:4px 4px 0;}
+  .db-door b{font-size:1rem;} .db-door span:not(.db-arch){font-size:1rem;} .db-door small{font-size:.82rem;}
+  .db-week{gap:2px;} .db-week u{width:6px;height:9px;} .db-week i{gap:2px;} .db-week button{font-size:.9rem;min-height:56px;padding:6px 0;}
+  .pf-dialog{padding:20px;} .pf-photo{gap:16px;} .pf-arch{width:124px;}
+}
+@media(prefers-reduced-motion:reduce){.db-arch::after,.db-arch svg{transition:none;}}

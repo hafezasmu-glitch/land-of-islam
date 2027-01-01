@@ -161,11 +161,11 @@
 .loi-subtle-notice svg{width:16px;height:16px;color:var(--accent);flex:none;}
 
 /* ================= LEARN HUB / COURSE / LESSON VIEWER (modal, mirrors #offlineModal) ================= */
-#learnModal,#dashboardModal,#authModal,#reportModal{
+#learnModal,#authModal,#reportModal{
   position:fixed;inset:0;z-index:3200;background:rgba(2,8,6,.8);backdrop-filter:blur(6px);
   display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;opacity:0;visibility:hidden;transition:.3s;
 }
-#learnModal.open,#dashboardModal.open,#authModal.open,#reportModal.open{opacity:1;visibility:visible;}
+#learnModal.open,#authModal.open,#reportModal.open{opacity:1;visibility:visible;}
 .loi-modal-panel{width:100%;max-width:760px;max-height:calc(100vh - 90px);overflow-y:auto;
   background:var(--bg-alt);border:1px solid var(--border);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);
   padding:26px;-webkit-overflow-scrolling:touch;}
@@ -173,7 +173,7 @@
 .loi-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px;}
 .loi-modal-head h3{font-size:1.15rem;margin:0;display:flex;align-items:center;gap:9px;}
 .loi-modal-close{flex:none;}
-@media(max-width:640px){ #learnModal,#dashboardModal,#authModal,#reportModal{padding:14px 8px;} .loi-modal-panel{padding:16px;max-height:calc(100vh - 28px);} }
+@media(max-width:640px){ #learnModal,#authModal,#reportModal{padding:14px 8px;} .loi-modal-panel{padding:16px;max-height:calc(100vh - 28px);} }
 
 .loi-breadcrumb{display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--text-faint);margin-bottom:14px;flex-wrap:wrap;}
 .loi-breadcrumb button{color:var(--accent);font-weight:600;background:none;border:none;font-family:inherit;font-size:inherit;cursor:pointer;padding:0;}
@@ -253,14 +253,6 @@
 .loi-auth-success{font-size:.78rem;color:#5FAF82;background:rgba(95,175,130,.1);border:1px solid rgba(95,175,130,.3);border-radius:10px;padding:9px 12px;margin-bottom:14px;display:none;}
 .loi-auth-success.show{display:block;}
 
-/* ---------- Dashboard ---------- */
-.loi-dash-greeting{font-size:1.05rem;font-weight:700;margin-bottom:4px;}
-.loi-dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px;}
-.loi-dash-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;}
-.loi-dash-card h4{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--text-faint);margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;}
-.loi-dash-card h4 svg{width:15px;height:15px;color:var(--accent);}
-.loi-dash-stat{font-size:1.5rem;font-weight:700;color:var(--text);}
-.loi-dash-list{display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--text-dim);}
 .loi-dash-empty{color:var(--text-faint);font-size:.8rem;}
 .loi-xp-bar-track{height:8px;border-radius:100px;background:var(--surface-strong);overflow:hidden;margin-top:8px;}
 .loi-xp-bar-track > span{display:block;height:100%;background:linear-gradient(90deg,var(--gold-300),var(--gold-600));}
@@ -297,7 +289,7 @@ mark.loi-hl{background:color-mix(in srgb, var(--accent) 45%, transparent);color:
 
 /* ---------- Small screens: keep new grids to one column early ---------- */
 @media(max-width:480px){
-  .loi-paths-grid,.loi-widget-row,.loi-dash-grid,.loi-lesson-mini-row{grid-template-columns:1fr;}
+  .loi-paths-grid,.loi-widget-row,.loi-lesson-mini-row{grid-template-columns:1fr;}
   .loi-continue-card{flex-direction:column;align-items:flex-start;}
 }
 

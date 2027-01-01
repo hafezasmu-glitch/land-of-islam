@@ -43,10 +43,6 @@
       var input = document.getElementById('globalSearchInput');
       if (modal) { modal.classList.add('open'); setTimeout(function () { input && input.focus(); }, 100); }
     });
-    var dashBtn = bar.querySelector('[data-bn="dashboard"]');
-    if (dashBtn) dashBtn.addEventListener('click', function () {
-      if (window.LOIAuth) { window.LOIAuth.openDashboard(); }
-    });
     var learnBtn = bar.querySelector('[data-bn="learn"]');
     if (learnBtn) learnBtn.addEventListener('click', function (e) {
       e.preventDefault();

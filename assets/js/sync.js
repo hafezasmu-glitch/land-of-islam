@@ -57,6 +57,8 @@ window.LOISync = (function () {
     whole('loi_quran_last_read', 'last-read'),
     whole('loi_tasbih', 'tasbih'),
     whole('loi_khatm', 'khatm'),
+    whole('loi_profile', 'profile'),
+    map('loi_salah', 'salah'),
     map('loi_hifz', 'hifz')
   ];
   function stores() { // one Ramadan planner per year
@@ -101,8 +103,8 @@ window.LOISync = (function () {
     if (key === 'state|tasbih') return blend(b, l, c, true);
     if (key === 'state|quiz-streak') return streakOf(l, c);
     if (key.indexOf('hifz|') === 0) return (l.at || l.add || '') >= (c.at || c.add || '') ? l : c; // the latest revision counts
-    if (key === 'state|last-read' || key === 'state|khatm') return (l.ts || 0) >= (c.ts || 0) ? l : c;
-    if (key.indexOf('state|ramadan_') === 0) return blend(b, l, c, false);
+    if (key === 'state|last-read' || key === 'state|khatm' || key === 'state|profile') return (l.ts || 0) >= (c.ts || 0) ? l : c;
+    if (key.indexOf('state|ramadan_') === 0 || key.indexOf('salah|') === 0) return blend(b, l, c, false);
     if (/^(lesson|ayah)-note\|/.test(key)) return l.indexOf(c) > -1 ? l : c.indexOf(l) > -1 ? c : c + '\n' + l; // never lose a note
     return l;
   }

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="assets/css/design.css">
 <link rel="stylesheet" href="assets/css/tools.css">
 <link rel="stylesheet" href="assets/css/scene.css">
+<link rel="stylesheet" href="assets/css/dashboard.css">
 <noscript><style>.reveal,.reveal-stagger>*{opacity:1!important;transform:none!important;}</style></noscript>
 <meta name="theme-color" content="#0A2A21">
 <link rel="canonical" href="https://land-of-islam.netlify.app/">
@@ -111,7 +112,7 @@
   <a href="/quran" data-nav="quran"><svg class="li-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5Z"/><path d="M12 6v13"/></svg><span data-i18n="page_quran">কুরআন</span></a>
   <a href="/prayer" data-nav="prayer"><svg class="li-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span data-i18n="nav_prayer_short">নামাজ</span></a>
   <button type="button" data-bn="search"><svg class="li-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span data-i18n="nav_search_mobile">Search</span></button>
-  <button type="button" data-bn="dashboard" id="bottomNavAuth"><svg class="li-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.6-3.8 3.4-5.8 7-5.8s6.4 2 7 5.8"/></svg><span class="bn-label" data-i18n="nav_dashboard">Dashboard</span></button>
+  <a href="/dashboard" data-nav="dashboard" id="bottomNavAuth"><svg class="li-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.6-3.8 3.4-5.8 7-5.8s6.4 2 7 5.8"/></svg><span class="bn-label" data-i18n="nav_dashboard">Dashboard</span></a>
 </nav>
 
 <main id="main">
@@ -566,6 +567,10 @@
 </div>
 
 <!-- ================= ABOUT ================= -->
+<section id="dashboard" data-route="dashboard">
+  <div id="dashRoot"></div>
+</section>
+
 <section id="about" data-route="about">
   <div class="container">
     <div class="grid grid-2 about-grid">
@@ -780,6 +785,9 @@
 <script fetchpriority="low" src="assets/js/learning-paths.js"></script>
 <script fetchpriority="low" src="assets/js/learn-ui.js"></script>
 <script fetchpriority="low" src="assets/js/auth-dashboard.js"></script>
+<script fetchpriority="low" src="assets/js/salah.js"></script>
+<script fetchpriority="low" src="assets/js/profile.js"></script>
+<script fetchpriority="low" src="assets/js/dashboard.js"></script>
 <script fetchpriority="low" src="assets/js/quran-hadith-upgrade.js"></script>
 <script fetchpriority="low" src="assets/js/quran-plus.js"></script>
 <script fetchpriority="low" src="assets/js/homepage-widgets.js"></script>

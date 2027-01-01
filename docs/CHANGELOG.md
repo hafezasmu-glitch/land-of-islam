@@ -4,6 +4,11 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## Dashboard as a profile page (1 January 2027)
+- `/dashboard` replaces the dashboard window (`assets/js/dashboard.js`, `assets/css/dashboard.css`): name and picture before the homepage mosque, today's five prayers as doorways that light up, the last seven days, what to go on with, saved items, badges and the account. Kept out of search engines.
+- `assets/js/profile.js`: name and picture, saved as `loi_profile`. The picture is made small in the browser and kept with the saved items, so there is no public file. Without an own picture the one from Google is shown.
+- `assets/js/salah.js`: the prayer record (`loi_salah`) and the words of the reminders. Prayers that are not marked are never shown as missed.
+
 ## Speed, phones, and the khatm and hifz planners (1 January 2027)
 - `/khatm`: choose a finishing day and get a share to read each day; missed pages are spread over the days left. `/hifz`: memorised portions come back for revision after 1, 2, 4, 7, 14, 30 and 60 days. Page and juz starts are in `assets/data/mushaf.js` (Madinah mushaf, compared in two sources). Saved as `loi_khatm` and `loi_hifz`, also in the account.
 - English and Arabic article texts moved to `assets/data/translations.js` and load only for those languages; the Bangla articles moved to `assets/data/articles.js` and load after the first screen.
