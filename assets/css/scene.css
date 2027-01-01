@@ -1,5 +1,5 @@
 /* Homepage scene: rendered pictures of a Sixty Dome style mosque (assets/scene), with live sky, clouds, sun and moon. Loaded last. */
-@font-face{font-family:"Noto Serif Bengali";font-weight:100 900;font-display:swap;src:url(../fonts/noto-serif-bengali-bengali-wght-normal.woff2) format("woff2");unicode-range:U+951-952,U+964-965,U+980-9FF,U+200B-200D,U+20B9,U+25CC;}
+@font-face{font-family:"Noto Serif Bengali";font-weight:800;font-display:swap;src:url(../fonts/noto-serif-bengali-800.woff2) format("woff2");unicode-range:U+951-952,U+964-965,U+980-9FF,U+200B-200D,U+20B9,U+25CC;}
 .sky{--lake:#0E3C54;background:linear-gradient(var(--sky1),var(--sky2) 42%,var(--sky3) 74%);}
 html[data-waqt="fajr"] .sky{--lake:#3A2F45;} html[data-waqt="sunrise"] .sky{--lake:#4E5B62;} html[data-waqt="asr"] .sky{--lake:#3F5A57;} html[data-waqt="maghrib"] .sky{--lake:#4A1D2B;}
 .sky::after{display:none!important;}
@@ -37,7 +37,7 @@ body:not([data-lang="ar"]):not([data-lang="en"]) .sky h1{font-family:"Noto Serif
 @media(max-width:600px){
   .sk-shots{background:linear-gradient(transparent calc(100% - 60px),var(--lake) calc(100% - 40px));}
   .sk-shots img{top:auto;bottom:30px;height:auto;object-fit:fill;-webkit-mask:linear-gradient(#000 calc(100% - 50px),transparent);mask:linear-gradient(#000 calc(100% - 50px),transparent);}
-  .sk-clouds{background-size:auto 100%;inset:0 -12% 40%;}
+  .sk-clouds{background-image:url(../scene/clouds-m.webp);background-size:auto 100%;inset:0 -12% 40%;}
 }
 @media(prefers-reduced-motion:reduce){.sk-clouds{animation:none;} .sk-shots img{transition:none;}}
 
@@ -47,3 +47,26 @@ body:not([data-lang="ar"]):not([data-lang="en"]) .sky h1{font-family:"Noto Serif
 .cal-now small{display:block;margin-top:6px;font-size:.98rem;opacity:.88;}
 @media(max-width:860px){.sky-next .sky-warn{margin-inline-start:0;padding:5px 12px;font-size:.92rem;}}
 .pray-warn{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;}
+
+/* Keeps the page still while it loads: the footer starts below the first screen and the prayer times have their place reserved. */
+body:not([data-page="home"]) section[data-route]:not([data-route~="home"]){min-height:100vh;}
+.sky-ribbon:empty{min-height:84px;} #historyMap:empty{min-height:613px;} #prophetLine:empty{min-height:257px;} #hadithShelf:empty{min-height:608px;} .notd{min-height:270px;}
+@media(max-width:860px){.sky-ribbon:empty{min-height:140px;} #historyMap:empty{min-height:656px;} #prophetLine:empty{min-height:277px;} #hadithShelf:empty{min-height:757px;}}
+.lang-switch [data-lang="ar"]:not(.active){font-family:system-ui,sans-serif;}
+
+/* ---------- Easier to use on a phone ---------- */
+@media(max-width:860px){
+  /* nothing smaller than 13px */
+  .loi-path-desc,.loi-pill,.loi-path-card span,.vb-label,.loi-lesson-mini-meta,.name-en,.surah-tag,.surah-tag *,.k-badge,.k-count,.k-disclaimer span,.pf-btn,.pf-btn span,.prophet-card .role,.prophet-read-btn,.prophet-azm-badge,.t-year,.qa-soon,#namesProgressPct,#namesProgressText,.names-progress-card small,.name-idx,.name-translit,.name-cat-tag,.tasbih-hint,.tctrl,.tasbih-wrap small,.tasbih-wrap span,.hl-shelf span,.cal-grid small,.contact-info span{font-size:max(13px,.82rem);}
+  /* comfortable targets for a thumb */
+  .sky-warn,#homePathsViewAll,.loi-link-more{display:inline-flex;align-items:center;min-height:44px;} .loi-verify-badge{min-height:36px;}
+  #namesSearchClear,.name-card button{min-width:40px;min-height:40px;} summary{min-height:44px;align-content:center;}
+  input[id^="routine-"],.ram-days input,input[type="checkbox"]{width:24px;height:24px;}
+  button,a,label,summary,select{touch-action:manipulation;-webkit-tap-highlight-color:rgba(15,92,77,.16);}
+  input,select,textarea{font-size:max(16px,1em);} /* below 16px an iPhone zooms in on every tap */
+  /* a shorter footer: links in two columns */
+  footer{padding-top:36px;} footer .yt-card{padding:18px;margin-bottom:30px;}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:22px 18px;margin-bottom:26px;} .footer-brand{grid-column:1/-1;}
+  .footer-col h5{margin-bottom:4px;font-size:1rem;} .footer-col a{font-size:1rem;padding:9px 0;min-height:44px;}
+  .journey-panel{padding:18px;}
+}

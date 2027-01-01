@@ -12,6 +12,7 @@ const SUPABASE_URL = 'https://gvfdklqlwnsrhynylhcn.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_kcrYFVsnzGs75XAsPcvbjA_-L8ydKvd';
 const site = (env.SITE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && 'https://' + env.VERCEL_PROJECT_PRODUCTION_URL) || DEFAULT_URL).replace(/\/+$/, '');
 
+fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 ['assets', 'icons'].forEach((d) => fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true }));
 ['service-worker.js', 'offline-db.js', 'offline-manager.js', 'manifest.webmanifest'].forEach((f) => fs.copyFileSync(path.join(root, f), path.join(out, f)));
@@ -32,6 +33,7 @@ function page(id) {
   ['property="og:title"', 'name="twitter:title"'].forEach((k) => { p = put(p, new RegExp('(<meta ' + k + ' content=")[^"]*'), '$1' + title); });
   ['property="og:description"', 'name="twitter:description"'].forEach((k) => { p = put(p, new RegExp('(<meta ' + k + ' content=")[^"]*'), '$1' + desc); });
   if (id === 'privacy' || id === 'terms') p = put(p, new RegExp('<div id="' + id + 'Root">'), (m) => m + legal.html(id, 0));
+  if (id !== 'home') p = put(p, /<link rel="preload"[^>]*noto-serif-bengali[^>]*>\n/, ''); // only the home headline uses this font
   return put(p, /<body /, '<body data-page="' + id + '" ');
 }
 Object.keys(routes).forEach((id) => fs.writeFileSync(path.join(out, (id === 'home' ? 'index' : id) + '.html'), page(id)));

@@ -159,6 +159,7 @@
   var origRenderReader = window.renderReader;
   window.renderReader = async function () {
     await origRenderReader.apply(this, arguments);
+    if (document.body.getAttribute('data-page') !== 'quran') return; // drawn when the page is opened
     insertToolbarOnce();
     applyPrefsToDOM();
     recordLastRead();

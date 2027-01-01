@@ -117,10 +117,8 @@
     var grid = document.getElementById('hadithGrid');
     if (!grid || !BOOKS.length) return;
     var host = document.getElementById('hadithShelf');
-    if (!host) {
-      host = document.createElement('div'); host.id = 'hadithShelf';
-      var pills = document.getElementById('hadithPills');
-      pills.parentNode.insertBefore(host, pills);
+    if (!host._wired) {
+      host._wired = true;
       host.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         if (b.dataset.book) openBook(b.dataset.book);

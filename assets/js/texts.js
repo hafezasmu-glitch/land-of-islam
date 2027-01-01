@@ -5,6 +5,8 @@ LOI.addText({
   quran_sub: ['সূরা বেছে পড়ুন, শুনুন ও শব্দের অর্থ দেখুন।', 'Choose a surah to read, listen and see the meaning of each word.', 'اختر سورة للقراءة والاستماع ومعرفة معاني الكلمات.'],
   prayer_sub: ['আজকের সময়, পরের নামাজের কাউন্টডাউন, মাসের সময়সূচি ও কিবলার দিক।', "Today's times, a countdown, the month and the qibla.", 'مواقيت اليوم والعد التنازلي وجدول الشهر واتجاه القبلة.'],
   calendar_sub: ['আজকের হিজরি তারিখ, সামনের বিশেষ দিন ও তারিখ রূপান্তর।', "Today's Hijri date, coming days and a date converter.", 'التاريخ الهجري والأيام القادمة وتحويل التاريخ.'],
+  khatm_sub: ['কত দিনে পুরো কুরআন পড়তে চান ঠিক করুন, প্রতিদিনের অংশ নিজে থেকে ভাগ হয়ে যাবে।', 'Choose how long you want to take and get a share to read each day.', 'اختر المدة ويقسم لك ورد كل يوم.'],
+  hifz_sub: ['যা মুখস্থ করেছেন তা লিখে রাখুন, আর কোন দিন কোন অংশ রিভিশন করবেন তা দেখুন।', 'Keep a record of what you have memorised and see what to revise each day.', 'سجّل ما حفظته واعرف ما تراجعه كل يوم.'],
   ramadan_sub: ['সাহরি ও ইফতারের সময়, রোজা, কুরআন খতম ও প্রতিদিনের আমল এক জায়গায়।', 'Suhoor and iftar times, fasts, Quran reading and daily deeds in one place.', 'مواقيت السحور والإفطار والصيام وختم القرآن والأعمال اليومية.'],
   zakat_sub: ['আপনার সম্পদের পরিমাণ লিখুন, কত যাকাত দিতে হবে দেখুন।', 'Enter what you own and see how much zakat is due.', 'أدخل أموالك لتعرف مقدار الزكاة.'],
   videos_sub: ['Land of Islam-এর ইসলামিক ভিডিও এক জায়গায়।', 'Islamic videos from Land of Islam in one place.', 'فيديوهات أرض الإسلام في مكان واحد.'],

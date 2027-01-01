@@ -68,8 +68,8 @@
   var small = window.matchMedia('(max-width:600px)'), shown = '';
   function shot(k) {
     var host = document.getElementById('skShots'), src = '/assets/scene/' + k + (small.matches ? '-m' : '') + '.webp';
-    if (!host || src === shown) return; shown = src;
-    var im = new Image(); im.alt = ''; im.decoding = 'async';
+    if (!host || src === shown || (window.LOIPages && LOIPages.current() !== 'home')) return; shown = src;
+    var im = new Image(); im.alt = ''; im.decoding = 'async'; im.fetchPriority = 'high';
     im.onload = function () {
       if (shown !== src) return;
       var old = [].slice.call(host.children); host.appendChild(im); void im.offsetWidth; im.className = 'is-on';
@@ -126,6 +126,7 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 240 1480 300" width="1480" height="300"><style>.sk-wall,.sk-tower,.sk-dome{fill:' + c[3] + '}.sk-dome,.sk-tower{stroke:' + c[4] + ';stroke-width:1.5}.sk-dome2,.sk-frame{fill:' + c[4] + '}.sk-door{fill:' + c[5] + '}.sk-cornice{fill:none;stroke:' + c[4] + ';stroke-width:4}.sk-fin{stroke:' + c[4] + ';stroke-width:2.4}.sk-knob{fill:#DDB65C}.sk-trunk{fill:none;stroke:' + c[6] + ';stroke-linecap:round}.sk-frond{fill:' + c[6] + '}</style>' + palm(196, 210, -26, 1.05) + palm(118, 168, 22, .9) + palm(1408, 226, 30, 1.1) + palm(1492, 170, -18, .9) + mosque() + '<path fill="' + c[6] + '" d="M0 528h1600v20H0z"/></svg>';
   } };
   build(); paint(); draw();
+  document.addEventListener('loi:page', function (e) { if (e.detail === 'home') paint(); });
   document.getElementById('skyRibbon').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var k = b.getAttribute('data-k'); preview = preview === k ? null : k; paint(); draw();

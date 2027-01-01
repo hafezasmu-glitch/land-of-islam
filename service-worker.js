@@ -44,7 +44,7 @@ self.addEventListener('install', function (event) {
         // Cache each shell URL individually so one bad/missing file
         // (e.g. an icon not yet deployed) can't fail the whole install.
         return Promise.all(SHELL_URLS.map(function (url) {
-          return cache.add(new Request(url, { cache: 'reload' })).catch(function () {});
+          return cache.add(new Request(url, { cache: 'no-cache' })).catch(function () {});
         }));
       })
       .then(function () { return self.skipWaiting(); })
@@ -106,18 +106,17 @@ function networkFirstShell(request) {
   });
 }
 
-// Cache-first for this project's own static assets (JS/manifest/icons) —
-// versioned by the cache name itself, refreshed in the background.
+// Cache-first for this project's own static assets. The cache belongs to one version of the
+// site, so a file found in it is never out of date and is not asked for again.
 function cacheFirstStatic(request) {
   return caches.match(request).then(function (cached) {
-    const network = fetch(request).then(function (response) {
+    return cached || fetch(request).then(function (response) {
       if (response && response.ok) {
         const copy = response.clone();
         caches.open(SHELL_CACHE).then(function (cache) { cache.put(request, copy); }).catch(function () {});
       }
       return response;
-    }).catch(function () { return null; });
-    return cached || network;
+    });
   });
 }
 

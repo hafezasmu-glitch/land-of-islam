@@ -4,6 +4,13 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## Speed, phones, and the khatm and hifz planners (1 January 2027)
+- `/khatm`: choose a finishing day and get a share to read each day; missed pages are spread over the days left. `/hifz`: memorised portions come back for revision after 1, 2, 4, 7, 14, 30 and 60 days. Page and juz starts are in `assets/data/mushaf.js` (Madinah mushaf, compared in two sources). Saved as `loi_khatm` and `loi_hifz`, also in the account.
+- English and Arabic article texts moved to `assets/data/translations.js` and load only for those languages; the Bangla articles moved to `assets/data/articles.js` and load after the first screen.
+- Scripts for the first screen come first in `index.html`. The Quran, hadith and dua lists are fetched only when their page is opened. The headline font holds one weight, and phones get a smaller cloud picture.
+- The service worker no longer downloads every file twice, and fonts and scene pictures are cached by the browser.
+- Phones: text is at least 13px, targets are larger, form fields do not make iPhones zoom, the footer is shorter, and pages move less while loading.
+
 ## Visitor accounts (1 January 2027)
 - Privacy policy and terms at `/privacy` and `/terms` (`assets/js/legal.js`). Update them when the site starts to store or send something else.
 - Without `WHATSAPP_NUMBER`, the contact form saves the message in `content_reports` (content_type `contact`).
