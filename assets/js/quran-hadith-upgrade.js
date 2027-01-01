@@ -119,7 +119,8 @@
   /* ---------- Reciter / speed / repeat wrapping ---------- */
   var origAyahAudioUrl = window.ayahAudioUrl;
   window.ayahAudioUrl = function (globalNum) {
-    return 'https://cdn.islamic.network/quran/audio/128/' + (prefs.reciter || 'ar.alafasy') + '/' + globalNum + '.mp3';
+    // This reciter is only published at 192 kbps.
+    return 'https://cdn.islamic.network/quran/audio/' + (prefs.reciter === 'ar.abdulbasitmurattal' ? 192 : 128) + '/' + (prefs.reciter || 'ar.alafasy') + '/' + globalNum + '.mp3';
   };
 
   var origPlayAyahAudio = window.playAyahAudio;
