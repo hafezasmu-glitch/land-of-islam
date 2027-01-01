@@ -232,10 +232,12 @@
     <div class="section-head reveal">
       <div class="eyebrow"><svg class='li-ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M7 11c-.5-2.8-.3-5.2.2-7 .2-.6.9-.6 1.1 0 .5 1.6.7 3.6.6 5.4'/><path d='M4.7 12.3c-.9-2.4-1.2-4.5-1-6.1.1-.6.9-.6 1.1 0 .8 1.5 1.4 3.2 1.6 4.9'/><path d='M9.3 10.2c.1-1.8.4-3.3.9-4.2.3-.5.9-.5 1.1 0 .4.9.7 2.3 .8 4.1'/><path d='M3.8 13.8c3.6-1.3 5.4-.5 6.1 2 .4 1.7-.3 3.4-1.6 4.5'/><path d='M17 11c.5-2.8.3-5.2-.2-7-.2-.6-.9-.6-1.1 0-.5 1.6-.7 3.6-.6 5.4'/><path d='M19.3 12.3c.9-2.4 1.2-4.5 1-6.1-.1-.6-.9-.6-1.1 0-.8 1.5-1.4 3.2-1.6 4.9'/><path d='M14.7 10.2c-.1-1.8-.4-3.3-.9-4.2-.3-.5-.9-.5-1.1 0-.4.9-.7 2.3 .8 4.1'/><path d='M20.2 13.8c-3.6-1.3-5.4-.5-6.1 2-.4 1.7.3 3.4 1.6 4.5'/></svg> <span data-i18n="eyebrow_dua">Dua &amp; Amal</span></div>
       <h2 class="section-title" data-i18n="dua_title">দোয়া ও আমল</h2>
-      <p class="section-sub"><span data-i18n="dua_sub">দৈনন্দিন জীবনের জন্য দোয়ার সংকলন।</span> <span class="demo-tag" style="background:rgba(27,127,99,.18);color:var(--gold-300);border-color:rgba(27,127,99,.35);"><svg class='li-ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M5 13 10 18 19 7'/></svg> <span data-i18n="live_data_tag">LIVE DATA</span></span> <span data-i18n="dua_sub2">হিসনুল মুসলিম (Fortress of the Muslim) সংকলন থেকে প্রতিটি দোয়ার আরবি টেক্সট, অনুবাদ ও মূল রেফারেন্সসহ লোড হয়।</span></p>
+      <p class="section-sub"><span data-i18n="dua_sub">কুরআন ও হাদীসের ২১৫টি দোয়া: আরবি, বাংলা উচ্চারণ, অর্থ ও সূত্রসহ।</span> <span data-i18n="dua_sub2">সূত্রে চাপলে মূল আয়াত বা হাদীস খুলবে। বাংলা উচ্চারণ পুরোপুরি আরবির মতো হয় না, তাই আরবি দেখে পড়া উত্তম।</span></p>
     </div>
+    <input type="search" id="duaSearch" class="dua-search" data-i18n-ph="dua_search" placeholder="দোয়া খুঁজুন: যেমন সফর, ঋণ, রোগ" aria-label="দোয়া খুঁজুন">
     <div class="pill-row" id="duaPills"></div>
-    <div class="grid grid-3" id="duaGrid"></div>
+    <p class="dua-total" id="duaCount" role="status"></p>
+    <div class="grid dua-grid" id="duaGrid"></div>
   </div>
 </section>
 

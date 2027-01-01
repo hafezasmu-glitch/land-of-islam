@@ -279,7 +279,7 @@
       shortcut: shortcut,
       cat: cat,
       items: items,
-      source: 'api.islamic.app /v1/dhikr',
+      source: 'assets/data/duas.js',
       downloadedAt: Date.now()
     });
   }

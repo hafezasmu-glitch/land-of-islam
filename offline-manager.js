@@ -12,7 +12,7 @@
        fetchSurahAyahs / fetchHadith / fetchDuas functions the rest
        of the site already calls — this file adds no second copy of
        the network/parsing logic, so there is exactly one place that
-       talks to the Al Quran Cloud / hadith-api / api.islamic.app
+       talks to the Al Quran Cloud / hadith-api
        sources, and it is the same one that existed before this
        upgrade (now made offline-first in index.html).
      - Storage usage / persistence, "check for updates", "remove
@@ -243,6 +243,7 @@
     m.quran.total = getSurahList().length;
     m.hadith.total = getAllHadithRefs().length;
     m.duas.total = getDuaCatList().length;
+    m.duas.completed = m.duas.completed.filter(function (c) { return getDuaCatList().indexOf(c) > -1; });
     return m;
   }
 

@@ -4,9 +4,8 @@
    Added without modifying existing visual/content architecture.
 
    Scope: application-shell caching + safe cache-version upgrades.
-   This file deliberately does NOT cache the Quran/Hadith/Dua API
-   responses (api.alquran.cloud, cdn.jsdelivr.net hadith-api,
-   api.islamic.app) — those are resolved offline-first through
+   This file deliberately does NOT cache the Quran/Hadith API
+   responses (api.alquran.cloud, cdn.jsdelivr.net hadith-api) — those are resolved offline-first through
    IndexedDB by the page's own JS (see offline-db.js /
    offline-manager.js / the fetch* functions in index.html), which
    is the correct place for large structured, resumable, versioned
@@ -35,7 +34,7 @@ const RUNTIME_HOSTS = ['i.postimg.cc'];
 // External data/media APIs the page already resolves offline-first via
 // IndexedDB (or, for audio, intentionally requires a live connection —
 // see AUDIO POLICY in the project brief). Never intercepted here.
-const PASSTHROUGH_HOSTS = ['api.alquran.cloud', 'cdn.jsdelivr.net', 'api.islamic.app', 'cdn.islamic.network', 'api.quran.com', 'audio.qurancdn.com'];
+const PASSTHROUGH_HOSTS = ['api.alquran.cloud', 'cdn.jsdelivr.net', 'cdn.islamic.network', 'api.quran.com', 'audio.qurancdn.com'];
 
 self.addEventListener('install', function (event) {
   event.waitUntil(

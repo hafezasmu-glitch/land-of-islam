@@ -122,3 +122,20 @@ html[data-theme="dark"] .kh-juz .full{color:#04211B;}
 .hz-fields{grid-template-columns:2fr 1fr 1fr;} .hz-week{list-style:none;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;text-align:center;} .hz-week i{display:block;border-radius:5px 5px 0 0;background:var(--accent-2);margin:4px 0;} .hz-week span{color:var(--text-dim);font-size:.9rem;}
 #hzMine h3{font-size:1.1rem;} #hzMine .btn{min-height:44px;padding:8px 16px;}
 @media(max-width:600px){.hz-fields{grid-template-columns:1fr 1fr;} .hz-fields .field:first-child{grid-column:1/-1;} .kh-go .btn{flex:1 1 auto;justify-content:center;text-align:center;} .kh-range{font-size:1.3rem!important;}}
+
+/* Duas */
+.dua-search{width:100%;max-width:520px;min-height:48px;padding:0 18px;margin-bottom:18px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;}
+.dua-search:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;}
+.dua-total{color:var(--text-faint);margin:0 0 18px;}
+.dua-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));align-items:start;}
+.dua-card h3{font-size:1.12rem;line-height:1.5;margin:0;}
+.dua-card .h-arabic{font-size:1.6rem;line-height:2.15;}
+.dua-card .dua-quran{font-family:var(--font-quran);font-size:1.55rem;line-height:2.4;}
+.dua-card .h-bn,.dua-say{line-height:1.85;}
+.dua-say{color:var(--text-dim,var(--text-faint));}
+.dua-card b{color:var(--accent-2);font-weight:600;}
+.dua-count{flex:none;padding:2px 12px;border:1px solid var(--accent-2);border-radius:99px;font-size:.85rem;color:var(--accent-2);white-space:nowrap;}
+.dua-note{padding-inline-start:14px;border-inline-start:3px solid var(--accent-2);font-size:.93rem;line-height:1.75;}
+.dua-ref{display:inline-block;margin:0 8px 6px 0;padding:3px 0;background:none;border:0;color:inherit;font:inherit;text-align:start;}
+button.dua-ref{cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--accent-2);}
+@media(max-width:640px){#duaPills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;} #duaPills .pill{flex:none;} .dua-card .h-arabic{font-size:1.45rem;}}

@@ -108,13 +108,13 @@
         var cats = safe(function () { return DUA_CATS; }, []);
         if (!cats.length) throw new Error('no data');
         var cat = cats[dayIndex(cats.length)];
-        var items = await fetchDuas(cat);
+        var items = (await fetchDuas(cat)).filter(function (d) { return d.ar.length < 260; }); // longer ones do not fit here
         if (!items.length) throw new Error('no data');
         var di = dayIndex(items.length), d = items[di];
-        el.innerHTML = '<div class="ar arabic">' + d.ar + '</div><div>' + esc(d.en) + '</div>' +
-          '<div class="loi-evidence-ref">' + esc(d.source || 'Hisn al-Muslim') + '</div>' +
-          window.LOIVerify.badgeFor('dua:' + DUA_SHORTCUTS[cat] + ':' + di, 'source_pending', d.source || 'Hisn al-Muslim');
-        imageButton(el, { ar: d.ar, tr: LOI.pick(d.bn || d.en, d.en, ''), ref: d.source || LOI.pick('হিসনুল মুসলিম', 'Hisn al-Muslim', 'حصن المسلم') });
+        el.innerHTML = '<div class="ar arabic">' + esc(d.ar).replace(/\n/g, '<br>') + '</div><div>' + esc(LOI.pick(d.bn, d.en, '')).replace(/\n/g, '<br>') + '</div>' +
+          '<div class="loi-evidence-ref">' + esc(d.source) + '</div>' +
+          window.LOIVerify.badgeFor('dua:id:' + d.id, 'source_pending', d.source);
+        imageButton(el, { ar: d.ar, tr: LOI.pick(d.bn, d.en, ''), ref: d.source });
       }
     } catch (e) {
       el.innerHTML = '<p style="color:var(--text-faint);">' + tr('home_daily_offline') + '</p>';

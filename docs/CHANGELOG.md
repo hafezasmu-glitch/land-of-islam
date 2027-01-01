@@ -4,6 +4,12 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## Duas with Bangla, sources and search (1 January 2027)
+- 215 duas in 25 categories instead of 8 lists fetched from another site. Each has Arabic, Bangla and Latin pronunciation, Bangla and English meaning, and its source. A source opens the verse or hadith on this site. Hadith from the four Sunan show their grade.
+- The duas are our own file, `assets/data/duas.js`, so they also work offline. Where they come from, how they were checked, and what still needs a scholar: `docs/DUAS.md`.
+- A search box on the page, and single duas in the site search. The homepage dua now has its Bangla meaning.
+- Saved duas have a new id (`dua-id-<number>`). Duas saved before this by their place in a list (`dua-<category>-<n>`) are no longer marked.
+
 ## Prayer reminders (1 January 2027)
 - Visitors can turn on notifications for the prayers they choose, on the dashboard (`assets/js/reminders.js`). One when the time begins, and a second before it ends unless the prayer is marked: 30 minutes before the end, 20 for Fajr, and two and a half hours after Isha begins. The words are in `assets/js/salah-words.js`.
 - The device works out the times and sends the moments of the next 30 days; every visit renews them. After 30 days without a visit one last notification asks to open the site.
