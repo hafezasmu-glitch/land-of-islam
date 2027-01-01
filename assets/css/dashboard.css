@@ -59,7 +59,9 @@ body:not([data-page="home"]) #dashboard .db-part{padding:0;min-height:0;}
 .db-delete{color:#B93838;background:none;} html[data-theme="dark"] .db-delete{color:#F08A8A;}
 
 /* ---------- Reminders ---------- */
-.db-remind{margin-top:56px;} .db-remind>p{max-width:62ch;color:var(--text-dim);} .rm-five{display:flex;flex-wrap:wrap;gap:4px 28px;margin:14px 0 4px;} .rm-five .check{font-size:1.1rem;font-weight:550;} .rm-say{margin-top:14px;font-weight:600;color:var(--accent-2)!important;} .rm-say:empty{display:none;} .db-remind .pray-warn{margin:16px 0 0;} .db-remind .plain{margin-top:10px;}
+.db-remind{margin-top:56px;} .db-remind>p{max-width:62ch;color:var(--text-dim);} .rm-five{display:flex;flex-wrap:wrap;gap:4px 28px;margin:14px 0 4px;} .rm-five .check{font-size:1.1rem;font-weight:550;} .rm-call{max-width:360px;margin:8px 0 4px;}
+.rm-sample{display:flex;gap:14px;align-items:flex-start;max-width:460px;margin-top:18px;padding:16px 18px;border-radius:18px;background:var(--surface);border:1px solid var(--border);line-height:1.5;} .rm-sample img{flex:none;border-radius:10px;} .rm-sample b,.rm-sample span span{display:block;overflow-wrap:anywhere;} .rm-sample b{font-size:1.1rem;font-weight:650;} .rm-sample span span{color:var(--text-dim);}
+.rm-say{margin-top:14px;font-weight:600;color:var(--accent-2)!important;} .rm-say:empty{display:none;} .db-remind .pray-warn{margin:16px 0 0;} .db-remind .plain{margin-top:10px;}
 
 /* ---------- Editing the profile ---------- */
 .pf-dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:28px;border:0;border-radius:20px;background:var(--bg);color:var(--text);overflow-y:auto;}

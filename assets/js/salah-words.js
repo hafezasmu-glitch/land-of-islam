@@ -16,7 +16,13 @@ self.LOISalahWords = (function () {
   function begin(k, day, l) { return BEGIN[k === 'dhuhr' && new Date(Date.parse(day)).getUTCDay() === 5 ? 'jumuah' : k][l]; }
   function late(k, l) { return ['আপনার কি ' + OF[k] + ' নামাজের কথা মনে আছে? সময় থাকতে পড়ে নিন।', 'Have you remembered ' + NAMES[k][1] + '? Pray while there is still time.', 'هل تذكرت صلاة ' + NAMES[k][2] + '؟ صلِّها قبل خروج وقتها.'][l]; }
   // The notification for one queue entry (reminders.js); n: begin, late, on = just switched on, end = the last one in the queue
-  function note(k, n, day, l) {
+  // name: how a signed-in visitor is addressed. A long name goes before the sentence, because phones cut long titles.
+  function note(k, n, day, l, name) {
+    var x = plain(k, n, day, l), who = String(name || '').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40), comma = l === 2 ? '، ' : ', ';
+    if (who) { var at = who.length > 22 ? 'body' : 'title'; x[at] = who + comma + x[at]; }
+    return x;
+  }
+  function plain(k, n, day, l) {
     if (n === 'begin' && NAMES[k]) return { title: [OF[k] + ' সময় হয়েছে', 'It is time for ' + NAMES[k][1], 'حان وقت صلاة ' + NAMES[k][2]][l], body: begin(k, day, l) };
     if (n === 'late' && NAMES[k]) return { title: [NAMES[k][0] + ' পড়েছেন?', 'Have you prayed ' + NAMES[k][1] + '?', 'هل صليت ' + NAMES[k][2] + '؟'][l], body: late(k, l) };
     if (n === 'end') return { title: ['রিমাইন্ডার চালু রাখুন', 'Keep your reminders on', 'أبقِ التذكير مفعّلًا'][l], body: ['অনেক দিন সাইটে আসেননি। একবার খুললে আগামী ৩০ দিনের নামাজের সময় আবার ঠিক হয়ে যাবে।', 'It has been a while. Open the site once to set the prayer times for the next 30 days.', 'مضى وقت طويل. افتح الموقع مرة واحدة لضبط مواقيت الثلاثين يومًا القادمة.'][l] };

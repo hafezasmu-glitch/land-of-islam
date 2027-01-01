@@ -177,7 +177,7 @@ importScripts('/assets/js/env.js', '/assets/js/salah-words.js');
 self.addEventListener('push', function (event) {
   let d = {};
   try { d = event.data.json(); } catch (e) {}
-  const l = Math.max(0, ['bn', 'en', 'ar'].indexOf(d.l)), n = self.LOISalahWords.note(d.k, d.n, d.d, l), prayer = d.n === 'begin' || d.n === 'late';
+  const l = Math.max(0, ['bn', 'en', 'ar'].indexOf(d.l)), n = self.LOISalahWords.note(d.k, d.n, d.d, l, d.p), prayer = d.n === 'begin' || d.n === 'late';
   event.waitUntil(self.registration.showNotification(n.title, {
     body: n.body, lang: ['bn', 'en', 'ar'][l], dir: l === 2 ? 'rtl' : 'ltr', icon: '/icons/icon-192.png', badge: '/icons/badge-96.png',
     tag: 'loi-salah', renotify: true, timestamp: Date.now(), data: { k: prayer ? d.k : '', d: d.d },

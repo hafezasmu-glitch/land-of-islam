@@ -1,6 +1,6 @@
 // Prayer reminders on this device. The times are worked out here, by the same code as the prayer page, and only the
 // moments of the next 30 days go to the server (supabase/migrations/0007), never the visitor's place.
-// Saved as loi_reminders { on, off: { fajr: 1 }, late }. Each device has its own setting.
+// Saved as loi_reminders { on, off: { fajr: 1 }, late, named }. Each device has its own setting.
 window.LOIReminders = (function () {
   'use strict';
   var P = LOI.pick, T = LOITimes, S = LOISalah, KEY = 'loi_reminders', SENT = 'loi_reminders_sent', DAYS = 30, M = 60000, env = window.LOI_ENV || {}, busy = null, tm;
@@ -55,9 +55,9 @@ window.LOIReminders = (function () {
     if (Notification.permission !== 'granted') return false;
     var sub = await subscription(true), j = sub.toJSON(), u = window.LOIAuth && LOIAuth.getSession(), q = queue(first);
     // Nothing new: the same moments as last time, sent less than a day ago.
-    var id = JSON.stringify([j.endpoint, LOI.lang(), u ? u.user.id : '', q.map(function (e) { return e[0]; })]), last = LOI.load(SENT, {});
+    var id = JSON.stringify([j.endpoint, LOI.lang(), u ? u.user.id : '', st.named !== false, q.map(function (e) { return e[0]; })]), last = LOI.load(SENT, {});
     if (!first && last.id === id && Date.now() - last.at < 864e5) return true;
-    await rpc('loi_push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_lang: LOI.lang(), p_queue: q });
+    await rpc('loi_push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_lang: LOI.lang(), p_queue: q, p_named: st.named !== false });
     LOI.save(SENT, { id: id, at: Date.now() });
     return true;
   }
@@ -97,6 +97,7 @@ window.LOIReminders = (function () {
     if (on) return h + '<p>' + P('ওয়াক্ত শুরু হলে এই ডিভাইসে মনে করিয়ে দেওয়া হবে, সাইট বন্ধ থাকলেও।', 'This device reminds you when a prayer time begins, even when the site is closed.', 'يذكّرك هذا الجهاز عند دخول الوقت حتى لو كان الموقع مغلقًا.') + '</p><div class="rm-five" role="group">' +
       S.FIVE.map(function (k) { return '<label class="check"><input type="checkbox" data-rm="' + k + '"' + (st.off[k] ? '' : ' checked') + '><span>' + T.name(k) + '</span></label>'; }).join('') + '</div>' +
       '<label class="check"><input type="checkbox" data-rm="late"' + (st.late ? ' checked' : '') + '><span>' + P('পড়েছি না বললে, সময় শেষ হওয়ার আগে আরেকবার মনে করিয়ে দিন', 'If I have not marked it, remind me once more before the time ends', 'إن لم أسجّلها فذكّرني مرة أخرى قبل خروج الوقت') + '</span></label>' +
+      naming() +
       '<div class="db-act"><button type="button" class="btn btn-ghost" data-rmdo="off">' + P('রিমাইন্ডার বন্ধ করুন', 'Turn reminders off', 'إيقاف التذكير') + '</button></div>' + note();
     if (c === 'home') return h + '<p>' + P('iPhone ও iPad-এ আগে সাইটটি হোম স্ক্রিনে যোগ করতে হয়:', 'On iPhone and iPad, first add the site to your home screen:', 'على iPhone وiPad أضف الموقع إلى الشاشة الرئيسية أولًا:') + '</p><ol class="plain">' +
       P('<li>Safari-তে নিচের শেয়ার বোতাম চাপুন।</li><li>"Add to Home Screen" বাছুন।</li><li>হোম স্ক্রিনের Land of Islam আইকন থেকে খুলে এই পাতায় আসুন।</li>', '<li>Press the Share button in Safari.</li><li>Choose "Add to Home Screen".</li><li>Open Land of Islam from the home screen and come back to this page.</li>', '<li>اضغط زر المشاركة في Safari.</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li><li>افتح Land of Islam من الشاشة الرئيسية وعد إلى هذه الصفحة.</li>') + '</ol>';
@@ -105,6 +106,20 @@ window.LOIReminders = (function () {
     return h + '<p>' + P('প্রতি ওয়াক্তে ফোনে একটি ছোট্ট ডাক আসবে, আপনার এলাকার সময় ধরে। কোন কোন ওয়াক্তে চান, চালু করার পর বেছে নিতে পারবেন।', 'Get a gentle call on your phone at each prayer, at the times of your area. You can choose which prayers after turning it on.', 'يصلك تذكير لطيف على هاتفك عند كل صلاة حسب مواقيت منطقتك. يمكنك اختيار الصلوات بعد التفعيل.') + '</p>' +
       (T.doubt() ? '<p class="pray-warn"><span>' + LOI.esc(T.doubtText()) + '</span> <a class="btn btn-ghost" href="/prayer">' + P('এলাকা বাছুন', 'Choose area', 'اختر المنطقة') + '</a></p>' : '') +
       '<div class="db-act"><button type="button" class="btn btn-primary" data-rmdo="on">' + P('রিমাইন্ডার চালু করুন', 'Turn reminders on', 'تفعيل التذكير') + '</button></div>' + note();
+  }
+  function callName() { return LOI.load('loi_profile', {}).call || LOIProfile.get().name; }
+  function sample() { // the next reminder, as it will read
+    var k = S.FIVE.filter(function (x) { return !st.off[x]; })[0] || 'fajr', c = S.current(), i = S.FIVE.indexOf(c);
+    for (var j = 1; c && j <= 5; j++) { var x = S.FIVE[(i + j) % 5]; if (!st.off[x]) { k = x; break; } }
+    var n = LOISalahWords.note(k, 'begin', '2027-01-02', { bn: 0, en: 1, ar: 2 }[LOI.lang()] || 0, signed() && st.named !== false ? callName() : '');
+    return '<img src="/icons/icon-96.png" alt="" width="40" height="40"><span><b>' + LOI.esc(n.title) + '</b><span>' + LOI.esc(n.body) + '</span></span>';
+  }
+  function signed() { return !!(window.LOIAuth && LOIAuth.getSession()); }
+  function naming() {
+    var on = st.named !== false, h = '<div class="rm-sample" id="rmSample">' + sample() + '</div>';
+    if (!signed()) return h + '<p class="note">' + P('সাইন ইন করলে রিমাইন্ডারে আপনার নাম ধরে ডাকা হবে।', 'Sign in and the reminders will call you by your name.', 'سجّل الدخول ليناديك التذكير باسمك.') + '</p>';
+    return '<label class="check"><input type="checkbox" data-rm="named"' + (on ? ' checked' : '') + '><span>' + P('আমার নাম ধরে ডাকুন। নামটি ফোনের লক স্ক্রিনেও দেখা যেতে পারে।', 'Call me by my name. It may also show on the lock screen.', 'نادني باسمي. قد يظهر الاسم على شاشة القفل أيضًا.') + '</span></label>' +
+      '<label class="field rm-call" id="rmCall"' + (on ? '' : ' hidden') + '><span>' + P('কী নামে ডাকব?', 'What should we call you?', 'بماذا نناديك؟') + '</span><input data-rm="call" dir="auto" maxlength="40" value="' + LOI.esc(callName()) + '"></label>' + h;
   }
   function note() { return '<p class="rm-say" role="status">' + say + '</p>'; }
   function mount(el) { el.innerHTML = html(); say = ''; }
@@ -121,8 +136,16 @@ window.LOIReminders = (function () {
   });
   document.addEventListener('change', function (e) {
     var k = e.target.getAttribute && e.target.getAttribute('data-rm'); if (!k) return;
-    if (k === 'late') st.late = e.target.checked; else if (e.target.checked) delete st.off[k]; else st.off[k] = 1;
-    save(); refresh();
+    if (k === 'call') { // kept with the profile, so it is the same on every device
+      var v = LOI.load('loi_profile', {}), c = e.target.value.replace(/\s+/g, ' ').trim();
+      if (c && c !== LOIProfile.get().name) v.call = c; else delete v.call;
+      v.ts = Date.now(); LOI.save('loi_profile', v); e.target.value = callName();
+      document.getElementById('rmSample').innerHTML = sample();
+      return showToast(P('সংরক্ষণ হয়েছে', 'Saved', 'تم الحفظ'));
+    }
+    if (k === 'named') { st.named = e.target.checked; document.getElementById('rmCall').hidden = !st.named; }
+    else if (k === 'late') st.late = e.target.checked; else if (e.target.checked) delete st.off[k]; else st.off[k] = 1;
+    save(); refresh(); document.getElementById('rmSample').innerHTML = sample();
   });
   return { mount: mount, queue: queue, turnOn: turnOn, turnOff: turnOff };
 })();

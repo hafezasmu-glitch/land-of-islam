@@ -16,14 +16,14 @@ async function rpc(name: string, args: unknown = {}) {
   return r.status === 204 ? null : r.json();
 }
 
-type Device = { id: string; endpoint: string; p256dh: string; auth: string; lang: string; entry: [number, string, string, string] };
+type Device = { id: string; endpoint: string; p256dh: string; auth: string; lang: string; who: string | null; entry: [number, string, string, string] };
 
 // Returns the answer of the push service: 201 = sent, 404 or 410 = the visitor turned it off.
 async function send(d: Device, vapid: { publicKey: string; privateKey: string }): Promise<number> {
   const [, k, n, day] = d.entry;
   const q = webpush.generateRequestDetails(
     { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
-    JSON.stringify({ k, n, d: day, l: d.lang }),
+    JSON.stringify({ k, n, d: day, l: d.lang, p: d.who || undefined }),
     { vapidDetails: { subject: SITE, ...vapid }, TTL: 1800, urgency: "high", contentEncoding: "aes128gcm" },
   );
   for (let i = 0; ; i++) {

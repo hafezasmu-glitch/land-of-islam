@@ -7,6 +7,7 @@ upgrade's own testing).
 ## Prayer reminders (1 January 2027)
 - Visitors can turn on notifications for the prayers they choose, on the dashboard (`assets/js/reminders.js`). One when the time begins, and a second before it ends unless the prayer is marked: 30 minutes before the end, 20 for Fajr, and two and a half hours after Isha begins. The words are in `assets/js/salah-words.js`.
 - The device works out the times and sends the moments of the next 30 days; every visit renews them. After 30 days without a visit one last notification asks to open the site.
+- Signed-in visitors are called by their name, or by the name they choose for it (`call` in `loi_profile`); each device can turn this off (migration 0008).
 - Supabase: migration 0007 (tables in the schema `private`, a job every minute) and the Edge Function `supabase/functions/salah-push`, which makes its own keys on its first run. To deploy it again: `supabase functions deploy salah-push --no-verify-jwt`.
 
 ## Dashboard as a profile page (1 January 2027)
