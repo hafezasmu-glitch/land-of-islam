@@ -135,7 +135,7 @@
     return flushing;
   }
   async function sendQueue() {
-    if (!cloud()) return;
+    if (!cloud() || !loadQueue().length) return;
     var session = await window.LOISupabase.getSession();
     var tried = {}, next;
     while ((next = loadQueue().find(function (r) { return !tried[r.id]; }))) {

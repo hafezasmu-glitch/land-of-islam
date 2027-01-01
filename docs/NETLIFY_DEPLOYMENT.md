@@ -13,14 +13,14 @@ is just the environment-variable substitution described in `netlify.toml`.
 2. In Netlify: **Add new site → Import an existing project**, pick the
    repo.
 3. Build settings are already declared in `netlify.toml`:
-   - Build command: substitutes `assets/js/env.template.js` →
+   - Build command: `node scripts/build.js`, which writes
      `assets/js/env.js`.
    - Publish directory: `.` (the repo root).
 4. Site settings → Environment variables, add (all optional — omit any of
    them to stay in guest mode for that feature):
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
-   - `GOOGLE_OAUTH_ENABLED` (`true`/`false`)
+   - `EMAIL_ACCOUNTS` (`true` once custom SMTP works)
 5. Deploy. Netlify runs the build command, writes the real `env.js`, and
    serves the site.
 6. Once you have your live URL, go back to Supabase → Authentication → URL

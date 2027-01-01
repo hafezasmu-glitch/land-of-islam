@@ -32,9 +32,9 @@ If you want real email/password + Google sign-in and cross-device sync:
 2. Follow `docs/AUTH_AND_OAUTH.md` to configure email auth and (optionally)
    Google OAuth.
 3. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` (and optionally
-   `GOOGLE_OAUTH_ENABLED=true`) either:
+   `EMAIL_ACCOUNTS=true`) either:
    - directly in `assets/js/env.js` for local testing (copy
-     `assets/js/env.template.js` → `assets/js/env.js` and fill in the two
+     open `assets/js/env.js` and fill in the two
      values), or
    - as Netlify environment variables if deploying via `netlify.toml` (see
      `docs/NETLIFY_DEPLOYMENT.md`), which generates `env.js` at build time
@@ -65,7 +65,6 @@ land-of-islam/
 │   ├── css/
 │   │   └── upgrade.css             ★ new — all Phase-1 component styles
 │   └── js/
-│       ├── env.template.js         ★ new
 │       ├── env.js                  ★ new (ships with blank/guest defaults)
 │       ├── i18n-extend.js          ★ new
 │       ├── supabase-client.js      ★ new

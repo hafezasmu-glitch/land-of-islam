@@ -3,11 +3,9 @@
    auth-dashboard.js  (Upgrade 4 — Login + Personal Dashboard)
 
    Real Supabase auth wiring with a fully-functional guest-mode
-   fallback (see supabase-client.js — isConfigured() reflects the
-   real state, nothing here ever fakes a signed-in session). When
-   SUPABASE_URL/SUPABASE_ANON_KEY are not set, every button here
-   explains that cloud sign-in isn't configured and the site keeps
-   working exactly as before (guest mode).
+   fallback. Sign-in is offered only when supabase-client.js reports
+   an open way (Google or email); otherwise the site stays in guest
+   mode. Nothing here ever fakes a signed-in session.
    ============================================================ */
 (function () {
   'use strict';
@@ -54,15 +52,15 @@
         '<div class="loi-auth-error" id="authError"></div>' +
         '<div class="loi-auth-success" id="authSuccess"></div>' +
         '<div id="authNotConfiguredNote" class="loi-auth-note" style="display:none;">' + tr('auth_not_configured') + '</div>' +
+        '<button type="button" class="loi-google-btn" id="authGoogleBtn"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.5 29.6 4.5 24 4.5 13.2 4.5 4.5 13.2 4.5 24S13.2 43.5 24 43.5c10.1 0 19.5-7.4 19.5-19.5 0-1.3-.1-2.3-.4-3.5Z"/></svg>' + tr('auth_google_btn') + '</button>' +
+        '<div class="loi-auth-divider" id="authDivider">' + tr('auth_or') + '</div>' +
         '<form id="authForm">' +
           '<div class="loi-form-row" id="authEmailRow"><label for="authEmail">' + tr('auth_email') + '</label><input type="email" id="authEmail" required></div>' +
           '<div class="loi-form-row" id="authPasswordRow"><label for="authPassword">' + tr('auth_password') + '</label><input type="password" id="authPassword" required minlength="6"></div>' +
           '<div class="loi-form-row" id="authConfirmRow" style="display:none;"><label for="authConfirm">' + tr('auth_confirm_password') + '</label><input type="password" id="authConfirm" minlength="6"></div>' +
           '<div style="text-align:end;margin:-8px 0 14px;"><button type="button" id="authForgotBtn" class="loi-link-more" style="background:none;border:none;font-size:.76rem;">' + tr('auth_forgot_password') + '</button></div>' +
-          '<button type="submit" class="btn btn-primary" style="width:100%;" id="authSubmitBtn">' + tr('auth_login_btn') + '</button>' +
+          '<button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;" id="authSubmitBtn">' + tr('auth_login_btn') + '</button>' +
         '</form>' +
-        '<div class="loi-auth-divider">' + (window.LOI_ENV && window.LOI_ENV.GOOGLE_OAUTH_ENABLED === 'true' ? tr('auth_email') : '') + '</div>' +
-        '<button type="button" class="loi-google-btn" id="authGoogleBtn"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.5 29.6 4.5 24 4.5 13.2 4.5 4.5 13.2 4.5 24S13.2 43.5 24 43.5c10.1 0 19.5-7.4 19.5-19.5 0-1.3-.1-2.3-.4-3.5Z"/></svg>' + tr('auth_google_btn') + '</button>' +
         '<p class="loi-auth-note">' + tr('auth_guest_note') + '</p>' +
       '</div>';
     document.body.appendChild(el);
@@ -78,13 +76,6 @@
     document.getElementById('authGoogleBtn').addEventListener('click', onGoogle);
     document.getElementById('authForm').addEventListener('submit', onSubmit);
 
-    var googleBtn = document.getElementById('authGoogleBtn');
-    if (!(window.LOI_ENV && window.LOI_ENV.GOOGLE_OAUTH_ENABLED === 'true')) googleBtn.style.display = 'none';
-    if (!window.LOISupabase || !window.LOISupabase.isConfigured()) {
-      document.getElementById('authNotConfiguredNote').style.display = 'block';
-      document.getElementById('authForm').querySelectorAll('input,button').forEach(function (i) { i.disabled = true; });
-      googleBtn.disabled = true; googleBtn.style.opacity = .5;
-    }
   }
 
   function setMode(mode) {
@@ -92,7 +83,9 @@
     document.querySelectorAll('#authTabs button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mode') === mode); });
     document.getElementById('authModalTitleText').textContent = tr('auth_title_' + mode);
     // A hidden field that is still "required" silently blocks the form, so disable what is hidden.
-    var off = !window.LOISupabase || !window.LOISupabase.isConfigured();
+    var off = !ways.email && mode !== 'newpass';
+    document.getElementById('authForm').style.display = off ? 'none' : '';
+    document.getElementById('authNotConfiguredNote').style.display = ways.email || ways.google || mode === 'newpass' ? 'none' : 'block';
     function field(rowId, inputId, shown) {
       var input = document.getElementById(inputId);
       document.getElementById(rowId).style.display = shown ? '' : 'none';
@@ -104,10 +97,11 @@
     field('authConfirmRow', 'authConfirm', fresh);
     document.getElementById('authPassword').value = document.getElementById('authConfirm').value = '';
     document.getElementById('authForgotBtn').style.display = mode === 'login' ? '' : 'none';
-    var google = window.LOI_ENV && window.LOI_ENV.GOOGLE_OAUTH_ENABLED === 'true' && mode !== 'newpass' && mode !== 'reset';
+    var google = ways.google && mode !== 'newpass' && mode !== 'reset';
+    document.getElementById('authDivider').style.display = google && ways.email ? '' : 'none';
     document.getElementById('authGoogleBtn').style.display = google ? '' : 'none';
     document.getElementById('authSubmitBtn').textContent = tr(mode === 'login' ? 'auth_login_btn' : mode === 'register' ? 'auth_register_btn' : mode === 'newpass' ? 'auth_newpass_btn' : 'auth_reset_btn');
-    document.getElementById('authTabs').style.display = mode === 'reset' || mode === 'newpass' ? 'none' : 'flex';
+    document.getElementById('authTabs').style.display = off || mode === 'reset' || mode === 'newpass' ? 'none' : 'flex';
     hideMsgs();
   }
   function hideMsgs() { document.getElementById('authError').classList.remove('show'); document.getElementById('authSuccess').classList.remove('show'); }
@@ -145,7 +139,7 @@
         setTimeout(close, 2000);
       }
     } catch (err) {
-      showError((err && err.message) || tr('auth_error_generic'));
+      showError(explain(err));
     } finally {
       btn.disabled = false; btn.textContent = origText;
     }
@@ -155,11 +149,27 @@
     try { await window.LOISupabase.signInWithGoogle(); } catch (e) { showError(tr('auth_error_generic')); }
   }
 
-  function openAuth(mode) { ensureAuthModal(); setMode(mode || 'login'); document.getElementById('authModal').classList.add('open'); }
+  // Supabase answers in English, so common cases get a text in the visitor's language.
+  function explain(err) {
+    var key = { invalid_credentials: 'auth_err_login', email_not_confirmed: 'auth_err_confirm', user_already_exists: 'auth_err_exists', weak_password: 'auth_err_weak', over_email_send_rate_limit: 'auth_err_wait', over_request_rate_limit: 'auth_err_wait' }[err && err.code];
+    return key ? tr(key) : (err && !err.code && !err.status && err.message) || tr('auth_error_generic');
+  }
+
+  // Which ways of signing in are open (see supabase-client.js). Nothing is offered until at least one is.
+  var ways = { google: false, email: false };
+  async function loadWays() { if (window.LOISupabase) ways = await window.LOISupabase.signInWays(); return ways; }
+  async function openAuth(mode) { await loadWays(); ensureAuthModal(); setMode(mode || 'login'); document.getElementById('authModal').classList.add('open'); }
   function close() { var el = document.getElementById('authModal'); if (el) el.classList.remove('open'); var d = document.getElementById('dashboardModal'); if (d) d.classList.remove('open'); }
 
   /* ---------- Merge confirmation dialog (used by learning-paths.js) ---------- */
-  function confirmMerge(cb) {
+  // Lessons and saved items both ask; the visitor answers once per sign-in.
+  var mergeAnswers = {};
+  function confirmMerge(cb, userId) {
+    var id = userId || (currentSession && currentSession.user.id) || '';
+    if (!mergeAnswers[id]) mergeAnswers[id] = new Promise(askMerge);
+    mergeAnswers[id].then(cb);
+  }
+  function askMerge(cb) {
     var el = document.createElement('div');
     el.id = 'mergeConfirmModal';
     el.style.cssText = 'position:fixed;inset:0;z-index:3300;background:rgba(2,8,6,.8);display:flex;align-items:center;justify-content:center;padding:20px;';
@@ -187,7 +197,12 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && el.classList.contains('open')) close(); });
   }
 
-  function openDashboard() { ensureDashboardModal(); renderDashboard(); document.getElementById('dashboardModal').classList.add('open'); }
+  function dashboardOpen() { var d = document.getElementById('dashboardModal'); return !!d && d.classList.contains('open'); }
+  function openDashboard() {
+    ensureDashboardModal(); renderDashboard(); document.getElementById('dashboardModal').classList.add('open');
+    if (!currentSession) loadWays().then(function () { if (!currentSession && dashboardOpen()) renderDashboard(); });
+  }
+  document.addEventListener('loi:data', function () { if (dashboardOpen()) renderDashboard(); });
 
   function bookmarkCounts() {
     var b = safeBookmarks();
@@ -211,7 +226,7 @@
     var recent = window.LOILearn ? window.LOILearn.mostRecentActivity() : null;
 
     if (!email) {
-      var canSignIn = window.LOISupabase && window.LOISupabase.isConfigured();
+      var canSignIn = ways.google || ways.email;
       body.innerHTML = '<p class="loi-auth-note" style="margin:20px 0;">' + tr('dash_local_note') + (canSignIn ? ' ' + tr('dash_signin_prompt') : '') + '</p>' +
         (canSignIn ? '<button type="button" class="btn btn-primary" id="dashSignInBtn">' + tr('nav_signin') + '</button>' : '') +
         dashboardLocalSection(counts, quiz, achievements, streak, enrolledPaths, lastRead, learnNotes, recent);
@@ -222,12 +237,37 @@
     body.innerHTML =
       '<p class="loi-dash-greeting">' + tr('dash_greeting') + (email ? ', ' + esc(email.split('@')[0]) : '') + '</p>' +
       '<p style="font-size:.8rem;color:var(--text-faint);">' + esc(email) + '</p>' +
+      '<p class="loi-auth-note" style="text-align:start;">' + tr('dash_synced_note') + '</p>' +
       '<button type="button" class="btn btn-outline" id="dashSignOutBtn" style="margin-top:10px;">' + tr('auth_signout') + '</button>' +
-      dashboardLocalSection(counts, quiz, achievements, streak, enrolledPaths, lastRead, learnNotes, recent);
-    document.getElementById('dashSignOutBtn').addEventListener('click', async function () {
-      await window.LOISupabase.signOut();
-      close();
+      '<div class="loi-auth-error" id="dashError" role="alert" style="margin-top:12px;"></div>' +
+      dashboardLocalSection(counts, quiz, achievements, streak, enrolledPaths, lastRead, learnNotes, recent) +
+      '<div class="loi-auth-error" id="dashDeleteNote" role="alert" style="margin:22px 0 0;"></div><p style="margin-top:14px;text-align:center;"><button type="button" id="dashDeleteBtn" class="loi-link-more" style="background:none;border:none;color:#D65A5A;">' + tr('auth_delete') + '</button></p>';
+    var out = document.getElementById('dashSignOutBtn'), del = document.getElementById('dashDeleteBtn');
+    function say(key, where) { var e = document.getElementById(where || 'dashError'); if (e) { e.textContent = tr(key); e.classList.add('show'); e.scrollIntoView({ block: 'nearest' }); } }
+    out.addEventListener('click', async function () {
+      var uid = currentSession.user.id;
+      if (!out.hasAttribute('data-sure')) { // everything must be in the account before it leaves this device
+        out.disabled = true;
+        var saved = await window.LOISync.finish();
+        out.disabled = false;
+        if (!saved) { out.setAttribute('data-sure', ''); out.textContent = tr('auth_signout_anyway'); return say('auth_signout_unsaved'); }
+      }
+      await leave(uid);
     });
+    del.addEventListener('click', async function () {
+      if (!del.hasAttribute('data-sure')) { del.setAttribute('data-sure', ''); del.textContent = tr('auth_delete_sure'); return say('auth_delete_warning', 'dashDeleteNote'); }
+      var uid = currentSession.user.id;
+      del.disabled = true;
+      try { await window.LOISupabase.deleteAccount(); } catch (e) { del.disabled = false; return say('auth_error_generic', 'dashDeleteNote'); }
+      await leave(uid);
+      window.showToast && showToast(tr('auth_deleted'));
+    });
+  }
+  async function leave(uid) {
+    window.LOISync.clear();
+    try { localStorage.removeItem('loi_learn_progress:' + uid); localStorage.removeItem('loi_learn_guest_handled:' + uid); } catch (e) {}
+    await window.LOISupabase.signOut();
+    close();
   }
 
   function dashboardLocalSection(counts, quiz, achievements, streak, enrolledPaths, lastRead, learnNotes, recent) {
@@ -263,10 +303,15 @@
   });
 
   /* ---------- Session lifecycle ---------- */
+  function tellUser() {
+    var id = currentSession ? currentSession.user.id : null;
+    window.LOILearn && window.LOILearn.setUser(id);
+    window.LOISync && window.LOISync.setUser(id);
+  }
   async function refreshSession() {
     currentSession = window.LOISupabase ? await window.LOISupabase.getSession() : null;
     updateNavAuthButton();
-    window.LOILearn && window.LOILearn.setUser(currentSession ? currentSession.user.id : null);
+    tellUser();
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -278,11 +323,12 @@
         updateNavAuthButton();
         // Deferred: Supabase must not be called from inside its own auth callback.
         setTimeout(function () {
-          window.LOILearn && window.LOILearn.setUser(session ? session.user.id : null);
+          tellUser();
+          if (dashboardOpen()) renderDashboard();
           if (event === 'PASSWORD_RECOVERY') openAuth('newpass');
         }, 0);
       });
-      if (window.LOISupabase.isConfigured() && window.LOISupabase.hasLinkError()) { openAuth('reset'); showError(tr('auth_link_expired')); }
+      if (window.LOISupabase.isConfigured() && window.LOISupabase.hasLinkError()) openAuth('reset').then(function () { showError(tr('auth_link_expired')); });
     }
   });
   setTimeout(ensureNavAuthButton, 500);

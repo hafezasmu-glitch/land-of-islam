@@ -106,7 +106,7 @@
     lesson_continue_reading: tr('যেখানে ছিলেন সেখান থেকে পড়ুন', 'Continue where you left off', 'أكمل من حيث توقفت'),
     guest_progress_note: tr('গেস্ট মোড: অগ্রগতি শুধু এই ডিভাইসে সংরক্ষিত হচ্ছে।', 'Guest mode: progress is saved only on this device.', 'وضع الزائر: يُحفظ تقدّمك على هذا الجهاز فقط.'),
     merge_progress_title: tr('গেস্ট অগ্রগতি একত্র করুন?', 'Merge your guest progress?', 'دمج تقدّم الزائر؟'),
-    merge_progress_body: tr('আপনার এই ডিভাইসে সংরক্ষিত অগ্রগতি পাওয়া গেছে। এটি আপনার অ্যাকাউন্টের সাথে একত্র করতে চান?', 'We found progress saved on this device. Merge it into your account without losing anything?', 'وجدنا تقدّمًا محفوظًا على هذا الجهاز. هل تريد دمجه في حسابك دون فقدان أي شيء؟'),
+    merge_progress_body: tr('আপনার এই ডিভাইসে সংরক্ষিত অগ্রগতি, বুকমার্ক বা নোট পাওয়া গেছে। এগুলো আপনার অ্যাকাউন্টের সাথে একত্র করতে চান?', 'We found progress, bookmarks or notes saved on this device. Merge it into your account without losing anything?', 'وجدنا تقدّمًا محفوظًا على هذا الجهاز. هل تريد دمجه في حسابك دون فقدان أي شيء؟'),
     merge_progress_yes: tr('হ্যাঁ, একত্র করুন', 'Yes, merge it', 'نعم، ادمجه'),
     merge_progress_no: tr('না, রাখুন আলাদা', 'No, keep separate', 'لا، أبقهما منفصلين'),
 
@@ -206,7 +206,7 @@
     dash_notifications: tr('নোটিফিকেশন পছন্দসমূহ', 'Notification Preferences', 'تفضيلات الإشعارات'),
     dash_language_theme: tr('ভাষা ও থিম', 'Language & Theme', 'اللغة والمظهر'),
     dash_profile_settings: tr('প্রোফাইল ও অ্যাকাউন্ট সেটিংস', 'Profile & Account Settings', 'إعدادات الملف الشخصي والحساب'),
-    dash_signin_prompt: tr('সব ডিভাইসে আপনার লেসনের অগ্রগতি রাখতে সাইন ইন করুন।', 'Sign in to keep your lesson progress on all your devices.', 'سجّل الدخول لحفظ تقدّمك في الدروس على جميع أجهزتك.'),
+    dash_signin_prompt: tr('বুকমার্ক, নোট, কুইজের ফল ও অগ্রগতি সব ডিভাইসে পেতে সাইন ইন করুন।', 'Sign in to have your bookmarks, notes, quiz results and progress on all your devices.', 'سجّل الدخول لتجد إشاراتك وملاحظاتك ونتائجك وتقدّمك على جميع أجهزتك.'),
     dash_empty: tr('এখনো কোনো তথ্য নেই।', 'Nothing here yet.', 'لا يوجد شيء هنا بعد.'),
 
     /* ---------- Reader controls (Upgrade 5) ---------- */
@@ -238,6 +238,19 @@
     auth_password_mismatch: tr('দুটি পাসওয়ার্ড মিলছে না।', 'The two passwords do not match.', 'كلمتا المرور غير متطابقتين.'),
     auth_link_expired: tr('লিংকটির মেয়াদ শেষ হয়েছে। নতুন একটি লিংক নিন।', 'That link has expired. Request a new one.', 'انتهت صلاحية الرابط. اطلب رابطًا جديدًا.'),
     auth_reset_sent: tr('আপনার ইমেইল চেক করুন — পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।', 'Check your email for a password reset link.', 'تحقق من بريدك الإلكتروني لرابط إعادة تعيين كلمة المرور.'),
+    auth_or: tr('অথবা ইমেইল দিয়ে', 'or with email', 'أو بالبريد الإلكتروني'),
+    auth_err_login: tr('ইমেইল বা পাসওয়ার্ড ঠিক নয়।', 'The email or password is not right.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'),
+    auth_err_confirm: tr('আগে আপনার ইমেইলে পাঠানো লিংকে চাপ দিয়ে ইমেইলটি নিশ্চিত করুন।', 'First confirm your email with the link we sent you.', 'أكّد بريدك الإلكتروني أولًا عبر الرابط المرسل إليك.'),
+    auth_err_exists: tr('এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। সাইন ইন করুন।', 'This email already has an account. Sign in instead.', 'لهذا البريد حساب بالفعل. سجّل الدخول.'),
+    auth_err_weak: tr('পাসওয়ার্ডটি দুর্বল। আরও বড় একটি দিন।', 'That password is too weak. Use a longer one.', 'كلمة المرور ضعيفة. استخدم كلمة أطول.'),
+    auth_err_wait: tr('অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার করুন।', 'Too many tries. Please wait a while.', 'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.'),
+    auth_signout_unsaved: tr('কিছু তথ্য এখনো অ্যাকাউন্টে জমা হয়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন। এখনই সাইন আউট করলে সেগুলো হারিয়ে যাবে।', 'Some changes are not in your account yet. Connect to the internet and try again. If you sign out now, they are lost.', 'بعض التغييرات لم تُحفظ في حسابك بعد. اتصل بالإنترنت وأعد المحاولة، وإلا ستفقدها عند الخروج الآن.'),
+    auth_signout_anyway: tr('তবুও সাইন আউট করুন', 'Sign out anyway', 'تسجيل الخروج على أي حال'),
+    auth_delete: tr('অ্যাকাউন্ট মুছে ফেলুন', 'Delete my account', 'حذف حسابي'),
+    auth_delete_sure: tr('হ্যাঁ, স্থায়ীভাবে মুছে ফেলুন', 'Yes, delete it for good', 'نعم، احذفه نهائيًا'),
+    auth_delete_warning: tr('অ্যাকাউন্ট ও এতে রাখা বুকমার্ক, নোট, কুইজের ফল ও অগ্রগতি মুছে যাবে। এটি আর ফেরানো যাবে না। নিশ্চিত হলে নিচের বোতামে আবার চাপ দিন।', 'Your account and its bookmarks, notes, quiz results and progress will be deleted. This cannot be undone. Press the button below again if you are sure.', 'سيُحذف حسابك وما فيه من إشارات وملاحظات ونتائج وتقدّم، ولا يمكن التراجع. اضغط الزر أدناه مرة أخرى للتأكيد.'),
+    auth_deleted: tr('আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে।', 'Your account has been deleted.', 'تم حذف حسابك.'),
+    dash_synced_note: tr('আপনার বুকমার্ক, নোট, কুইজের ফল, ব্যাজ ও অগ্রগতি এই অ্যাকাউন্টে থাকে। অন্য ডিভাইসে সাইন ইন করলে সেখানেও পাবেন।', 'Your bookmarks, notes, quiz results, badges and progress are kept in this account. Sign in on another device to find them there.', 'تُحفظ إشاراتك وملاحظاتك ونتائجك وأوسمتك وتقدّمك في هذا الحساب. سجّل الدخول على جهاز آخر لتجدها هناك.'),
     dash_local_note: tr('আপনার অগ্রগতি এই ডিভাইসে সংরক্ষিত আছে।', 'Your progress is saved on this device.', 'تقدّمك محفوظ على هذا الجهاز.'),
     /* ---------- Hadith filters ---------- */
     hadith_filter_collection: tr('সংকলন', 'Collection', 'المجموعة'),

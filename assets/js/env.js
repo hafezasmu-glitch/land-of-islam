@@ -3,9 +3,9 @@
    (e.g. opening the site straight from this ZIP, or a Netlify
    deploy where the environment variables have not been set yet).
    The site fully works in guest mode with these values empty. See
-   assets/js/env.template.js and docs/SUPABASE_SETUP.md to go live. */
+   scripts/build.js and docs/SUPABASE_SETUP.md to go live. */
 window.LOI_ENV = {
   SUPABASE_URL: "",
   SUPABASE_ANON_KEY: "",
-  GOOGLE_OAUTH_ENABLED: "false"
+  EMAIL_ACCOUNTS: "false"
 };

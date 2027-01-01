@@ -2,10 +2,7 @@
 
 All authentication in this project goes through `assets/js/supabase-client.js`
 and the UI in `assets/js/auth-dashboard.js`. There is no mock/simulated auth
-path anywhere — if `SUPABASE_URL`/`SUPABASE_ANON_KEY` are unset, the auth
-modal disables its own form fields and states plainly that cloud sign-in
-isn't configured (`auth_not_configured` i18n key), rather than pretending
-to log anyone in.
+path anywhere. If no way of signing in is open, the site does not offer it.
 
 ## Email / password
 
@@ -42,23 +39,19 @@ To enable it:
    `https://<your-project-ref>.supabase.co/auth/v1/callback`
 3. In Supabase → Authentication → Providers → Google, paste the Client ID
    and Client Secret from step 1, and enable the provider.
-4. Set `GOOGLE_OAUTH_ENABLED=true` in your environment (see `.env.example`
-   / `netlify.toml`) and redeploy (or edit `assets/js/env.js` directly for
-   local testing).
-
 Once enabled, `assets/js/auth-dashboard.js` shows the "Continue with
 Google" button, wired to `LOISupabase.signInWithGoogle()`, which calls
 `supabase.auth.signInWithOAuth({ provider: 'google' })`.
 
-## Guest-to-account merge
+## Guest data, several devices, signing out
 
-If someone has been using the site as a guest (progress/bookmarks/notes in
-`localStorage`) and then signs in for the first time, `learning-paths.js`'s
-`offerGuestMerge()` is triggered by the `SIGNED_IN` auth event and shows a
-confirmation dialog (`window.LOIModals.confirmMerge`) before uploading any
-local data to their new account — nothing is silently overwritten in
-either direction, and declining the merge leaves both the local data and
-the (empty) cloud account untouched.
+- The first sign-in on a device moves the guest's data into the account. If the
+  account already holds data, the visitor is asked first (`LOIModals.confirmMerge`).
+  After "no", the guest's data comes back when they sign out.
+- `assets/js/sync.js` compares this device, the account and the last agreed state,
+  so additions and removals from several devices are both kept. Quiz points are
+  added together and two versions of a note are joined.
+- Signing out first saves everything to the account, then removes it from the device.
 
 ## Row Level Security is the real authorization boundary
 

@@ -25,18 +25,9 @@ All pre-existing keys keep their exact names and shapes:
 - IndexedDB (`offline-db.js`) is untouched — no schema version bump, no
   new object stores, no changed key paths.
 
-## Guest data → cloud account: safe, opt-in, non-destructive
+## Guest data → cloud account
 
-When Supabase is configured and a guest signs in for the first time,
-`learning-paths.js`'s `offerGuestMerge()` (triggered by the Supabase
-`SIGNED_IN` event in `auth-dashboard.js`) asks for confirmation before
-`syncProgressCloud()` uploads local learning progress. Declining leaves
-local data exactly as it was and does not touch the new (empty) account.
-Nothing is ever silently overwritten in either direction. Bookmarks/notes/
-quiz history remain local-only (localStorage) even for signed-in users in
-this phase — the dashboard reads them directly rather than requiring a
-cloud round-trip, so they display identically whether or not Supabase is
-configured at all.
+See `docs/AUTH_AND_OAUTH.md`.
 
 ## Service worker cache version bump
 

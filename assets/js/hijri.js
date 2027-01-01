@@ -122,6 +122,6 @@ window.LOIHijri = (function () {
     var cur = root.querySelector('tr.is-today'); if (cur) root.querySelector('.table-wrap').scrollTop = cur.offsetTop - 120;
   }
   function draw() { calendar(); ramadan(); }
-  draw(); LOI.onLang(draw); LOITimes.onChange(draw);
+  draw(); LOI.onLang(draw); LOITimes.onChange(draw); document.addEventListener('loi:data', ramadan);
   return { ofMs: ofMs, toMs: toMs, todayMs: todayMs, text: text, greg: greg, month: month, bangla: bangla };
 })();

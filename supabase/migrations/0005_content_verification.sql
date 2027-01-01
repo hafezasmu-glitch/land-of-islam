@@ -40,7 +40,7 @@ create table if not exists public.content_sources (
   reference       text,
   notes           text,
   last_verified_at timestamptz,
-  verified_by     uuid references auth.users(id),
+  verified_by     uuid references auth.users(id) on delete set null,
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
@@ -69,18 +69,18 @@ create policy "content_sources_public_read" on public.content_sources
 -- content_reviews row before it shows that badge.
 drop policy if exists "content_sources_editor_write" on public.content_sources;
 create policy "content_sources_editor_write" on public.content_sources
-  for insert with check (public.loi_is_editor_or_above()
-    and (status <> 'scholar_reviewed' or public.loi_is_reviewer_or_admin()));
+  for insert to authenticated with check ((select public.loi_is_editor_or_above())
+    and (status <> 'scholar_reviewed' or (select public.loi_is_reviewer_or_admin())));
 
 drop policy if exists "content_sources_editor_update" on public.content_sources;
 create policy "content_sources_editor_update" on public.content_sources
-  for update using (public.loi_is_editor_or_above())
-  with check (public.loi_is_editor_or_above()
-    and (status <> 'scholar_reviewed' or public.loi_is_reviewer_or_admin()));
+  for update to authenticated using ((select public.loi_is_editor_or_above()))
+  with check ((select public.loi_is_editor_or_above())
+    and (status <> 'scholar_reviewed' or (select public.loi_is_reviewer_or_admin())));
 
 drop policy if exists "content_sources_admin_delete" on public.content_sources;
 create policy "content_sources_admin_delete" on public.content_sources
-  for delete using (public.loi_is_admin());
+  for delete to authenticated using ((select public.loi_is_admin()));
 
 -- ------------------------------------------------------------------
 -- content_reviews — an append-only log of real scholar review events.
@@ -92,7 +92,7 @@ create policy "content_sources_admin_delete" on public.content_sources
 create table if not exists public.content_reviews (
   id             uuid primary key default gen_random_uuid(),
   content_id     text not null references public.content_sources(content_id) on delete cascade,
-  reviewer_id    uuid not null references auth.users(id),
+  reviewer_id    uuid references auth.users(id) on delete set null,
   reviewer_name  text not null,
   status         text not null default 'scholar_reviewed' check (status in ('scholar_reviewed','needs_correction')),
   comments       text,
@@ -113,16 +113,16 @@ create policy "content_reviews_public_read_approved" on public.content_reviews
 -- Reviewers/admins can read every review row (including needs_correction).
 drop policy if exists "content_reviews_reviewer_read_all" on public.content_reviews;
 create policy "content_reviews_reviewer_read_all" on public.content_reviews
-  for select using (public.loi_is_reviewer_or_admin());
+  for select to authenticated using ((select public.loi_is_reviewer_or_admin()));
 
 drop policy if exists "content_reviews_reviewer_insert" on public.content_reviews;
 create policy "content_reviews_reviewer_insert" on public.content_reviews
-  for insert with check (public.loi_is_reviewer_or_admin() and reviewer_id = auth.uid());
+  for insert to authenticated with check ((select public.loi_is_reviewer_or_admin()) and reviewer_id = (select auth.uid()));
 
 drop policy if exists "content_reviews_reviewer_update_own" on public.content_reviews;
 create policy "content_reviews_reviewer_update_own" on public.content_reviews
-  for update using (public.loi_is_reviewer_or_admin())
-  with check (public.loi_is_reviewer_or_admin());
+  for update to authenticated using ((select public.loi_is_reviewer_or_admin()))
+  with check ((select public.loi_is_reviewer_or_admin()));
 
 -- ------------------------------------------------------------------
 -- content_reports — "Report an Error" submissions. Client only ever
@@ -135,13 +135,13 @@ create table if not exists public.content_reports (
   content_id     text,
   content_type   text,
   report_type    text not null check (report_type in ('arabic','translation','reference','typo','audio','link','other')),
-  description    text not null,
+  description    text not null check (length(description) between 1 and 5000),
   reference      text,
   page_url       text,
   status         text not null default 'open' check (status in ('open','in_review','resolved','dismissed')),
   created_at     timestamptz not null default now(),
   resolved_at    timestamptz,
-  resolved_by    uuid references auth.users(id)
+  resolved_by    uuid references auth.users(id) on delete set null
 );
 
 create index if not exists idx_content_reports_status on public.content_reports(status);
@@ -155,28 +155,21 @@ alter table public.content_reports enable row level security;
 drop policy if exists "content_reports_insert_any" on public.content_reports;
 create policy "content_reports_insert_any" on public.content_reports
   for insert with check (
-    (reporter_id is null and auth.uid() is null)
-    or reporter_id = auth.uid()
+    reporter_id is not distinct from (select auth.uid())
+    and status = 'open' and resolved_at is null and resolved_by is null
   );
 
 drop policy if exists "content_reports_select_own" on public.content_reports;
 create policy "content_reports_select_own" on public.content_reports
-  for select using (auth.uid() is not null and reporter_id = auth.uid());
+  for select to authenticated using ((select auth.uid()) is not null and reporter_id = (select auth.uid()));
 
 drop policy if exists "content_reports_select_editor" on public.content_reports;
 create policy "content_reports_select_editor" on public.content_reports
-  for select using (public.loi_is_editor_or_above());
+  for select to authenticated using ((select public.loi_is_editor_or_above()));
 
 drop policy if exists "content_reports_update_editor" on public.content_reports;
 create policy "content_reports_update_editor" on public.content_reports
-  for update using (public.loi_is_editor_or_above()) with check (public.loi_is_editor_or_above());
-
--- Note: guest (anon-key, unauthenticated) inserts require the anon
--- role to have INSERT granted at the Postgres privilege level too —
--- Supabase grants this by default to the anon/authenticated roles on
--- tables it manages; if you have tightened default privileges, run:
---   grant insert on public.content_reports to anon, authenticated;
---   grant select on public.content_sources, public.content_reviews to anon, authenticated;
+  for update to authenticated using ((select public.loi_is_editor_or_above())) with check ((select public.loi_is_editor_or_above()));
 
 -- ------------------------------------------------------------------
 -- audit_logs — tamper-resistant history of status changes.
@@ -189,7 +182,7 @@ create policy "content_reports_update_editor" on public.content_reports
 -- ------------------------------------------------------------------
 create table if not exists public.audit_logs (
   id          uuid primary key default gen_random_uuid(),
-  actor_id    uuid references auth.users(id),
+  actor_id    uuid references auth.users(id) on delete set null,
   action      text not null,
   table_name  text not null,
   record_id   text not null,
@@ -205,7 +198,7 @@ alter table public.audit_logs enable row level security;
 
 drop policy if exists "audit_logs_admin_read" on public.audit_logs;
 create policy "audit_logs_admin_read" on public.audit_logs
-  for select using (public.loi_is_admin());
+  for select to authenticated using ((select public.loi_is_admin()));
 
 -- deliberately: no insert/update/delete policy for any client role.
 

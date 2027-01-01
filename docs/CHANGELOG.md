@@ -4,6 +4,12 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## Visitor accounts (1 January 2027)
+- The site is connected to its own Supabase project. Error reports are stored there.
+- Bookmarks, notes, quiz results, badges, streak, last-read surah, 99 Names, tasbih and the Ramadan planner follow the account (`assets/js/sync.js`, table `user_items`, which replaces the unused tables of the old 0002 to 0004 migrations).
+- Sign-in appears once Google is on in Supabase, or email with custom SMTP. Visitors can delete their account.
+- The Supabase library is served from `assets/vendor` and only loads for visitors who sign in.
+
 ## Homepage scene, prayer times and Hijri calendar (1 January 2027)
 - Homepage: a rendered Sixty Dome style mosque by a lake, one picture per prayer time and screen size (`assets/scene`), with live clouds, stars, sun and moon. The drawn scene stays as the fallback when a picture cannot load.
 - Bangla headline in Noto Serif Bengali; the Bismillah is calligraphy from the Amiri Quran font, as wide as the headline.
@@ -41,7 +47,6 @@ upgrade's own testing).
   and admins can set `scholar_reviewed`, and reports store `reference` and
   `page_url`. Migration 0002: `completed_at` defaults to now.
 - Lessons show their English and Arabic text instead of always Bangla.
-- Not synced to accounts yet: bookmarks, notes, quiz results, last-read surah.
 
 ## Six hadith books, 2027-01-01
 

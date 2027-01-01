@@ -232,7 +232,7 @@
         var r = btn.getBoundingClientRect();
         pop.style.top = (window.scrollY + r.bottom + 6) + 'px';
         pop.style.left = Math.max(8, window.scrollX + r.left - 200) + 'px';
-        pop.innerHTML = '<textarea style="width:100%;min-height:70px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px;font-family:inherit;" placeholder="' + tr('reader_note_ph') + '">' + (notes[id] || '') + '</textarea>' +
+        pop.innerHTML = '<textarea style="width:100%;min-height:70px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px;font-family:inherit;" placeholder="' + tr('reader_note_ph') + '">' + LOI.esc(loadAyahNotes()[id] || '') + '</textarea>' +
           '<button type="button" class="btn btn-outline" style="margin-top:8px;width:100%;">OK</button>';
         document.body.appendChild(pop);
         var ta = pop.querySelector('textarea');

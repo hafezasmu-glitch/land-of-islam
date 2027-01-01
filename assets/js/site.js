@@ -3574,6 +3574,10 @@ function renderSurahList(filter=""){
 }
 let bookmarks=[];
 try{bookmarks=JSON.parse(localStorage.getItem('loi_bookmarks')||'[]');}catch(e){bookmarks=[];}
+document.addEventListener('loi:data',()=>{ // sync.js or another tab changed the saved data
+  try{bookmarks=JSON.parse(localStorage.getItem('loi_bookmarks')||'[]');}catch(e){}
+  document.querySelectorAll('[onclick*="toggleBookmark"]').forEach(b=>{ const m=b.getAttribute('onclick').match(/toggleBookmark\('([^']+)'\)/); if(m) b.classList.toggle('saved',isBookmarked(m[1])); });
+});
 function saveBookmarks(){ try{localStorage.setItem('loi_bookmarks',JSON.stringify(bookmarks));}catch(e){} }
 function isBookmarked(id){ return bookmarks.includes(id); }
 function toggleBookmark(id){
@@ -4463,6 +4467,10 @@ function renderNameOfDay(){
 /* ---------- learning progress (localStorage) ---------- */
 let namesProgress={explored:[],listened:[]};
 try{ namesProgress=JSON.parse(localStorage.getItem('loi_names_progress')||'{"explored":[],"listened":[]}'); }catch(e){ namesProgress={explored:[],listened:[]}; }
+document.addEventListener('loi:data',()=>{
+  try{ namesProgress=JSON.parse(localStorage.getItem('loi_names_progress')||'{"explored":[],"listened":[]}'); }catch(e){}
+  updateNamesProgress();
+});
 function saveNamesProgress(){ try{ localStorage.setItem('loi_names_progress',JSON.stringify(namesProgress)); }catch(e){} }
 function markExplored(id){ if(!namesProgress.explored.includes(id)){ namesProgress.explored.push(id); saveNamesProgress(); updateNamesProgress(); } }
 function markListened(id){ if(!namesProgress.listened.includes(id)){ namesProgress.listened.push(id); saveNamesProgress(); updateNamesProgress(); } }
@@ -4682,6 +4690,12 @@ let unlocked=qaGet('loi_quiz_achievements',[]);
 let streak=qaGet('loi_quiz_streak',{current:0,longest:0,lastDate:null,days:{}});
 let reports=qaGet('loi_quiz_reports',[]);
 
+document.addEventListener('loi:data',()=>{
+  progress=Object.assign({},DEFAULT_PROGRESS,{categoryDone:{},categoryStats:{}},qaGet('loi_quiz_progress',{}));
+  history=qaGet('loi_quiz_history',[]); unlocked=qaGet('loi_quiz_achievements',[]);
+  streak=qaGet('loi_quiz_streak',{current:0,longest:0,lastDate:null,days:{}});
+  if(QA.view==='dashboard') renderDashboard();
+});
 function saveProgress(){ qaSet('loi_quiz_progress',progress); }
 function saveHistory(){ history=history.slice(-50); qaSet('loi_quiz_history',history); }
 function saveAchievements(){ qaSet('loi_quiz_achievements',unlocked); }
@@ -5114,7 +5128,7 @@ function finishQuiz(survivalEnded){
   saveProgress(); saveStreak();
 
   history.push({
-    date:todayISO(), category:QA.category, difficulty:QA.difficulty, mode:QA.mode,
+    at:Date.now(), date:todayISO(), category:QA.category, difficulty:QA.difficulty, mode:QA.mode,
     score:QA.correct, total, accuracy:pct, time:mm+':'+ss, xp:QA.xpEarned,
     mistakes:QA.mistakes.slice()
   });
@@ -5327,6 +5341,11 @@ function updateRing(){
   const pct=Math.min(tCount/tTarget,1);
   ringFg.style.strokeDashoffset=CIRC-CIRC*pct;
 }
+document.addEventListener('loi:data',()=>{
+  let s={}; try{ s=JSON.parse(localStorage.getItem('loi_tasbih')||'{}'); }catch(e){}
+  tTotal=s.total||0; tSessions=s.sessions||0;
+  document.getElementById('statTotal').textContent=tTotal; document.getElementById('statSessions').textContent=tSessions;
+});
 function saveTasbih(){ try{localStorage.setItem('loi_tasbih',JSON.stringify({total:tTotal,sessions:tSessions}));}catch(e){} }
 document.getElementById('tasbihBtn').addEventListener('click',()=>{
   tCount++; tTotal++;

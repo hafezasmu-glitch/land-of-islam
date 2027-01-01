@@ -3,15 +3,15 @@
 #
 # This is a static site (no bundler, no framework) — the "build" is
 # a single substitution step that writes the three public runtime
-# values (Supabase URL, Supabase anon key, Google OAuth flag) into
+# values (Supabase URL, Supabase publishable key, email flag) into
 # assets/js/env.js from Netlify's own Environment Variables, so the
 # repo/zip never has to contain them.
 #
 # Set these in Netlify: Site settings → Environment variables
-#   SUPABASE_URL              (optional — leave unset for guest mode)
-#   SUPABASE_ANON_KEY         (optional — leave unset for guest mode)
+#   SUPABASE_URL              (optional, the live project is the default)
+#   SUPABASE_ANON_KEY         (optional, the live project is the default)
 #   WHATSAPP_NUMBER           (contact form and error reports)
-#   GOOGLE_OAUTH_ENABLED      "true" or "false" (optional, default false)
+#   EMAIL_ACCOUNTS            "true" once custom SMTP works (see docs/SUPABASE_SETUP.md)
 #
 # The SUPABASE_SERVICE_ROLE_KEY must NEVER be added here or to any
 # Netlify context that reaches this build command — it is not needed

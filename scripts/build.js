@@ -6,6 +6,10 @@ const root = path.join(__dirname, '..');
 const out = path.join(root, 'dist');
 const DEFAULT_URL = 'https://land-of-islam.netlify.app';
 const env = process.env;
+// The address and publishable key of the Supabase project are public by design: row level security
+// (supabase/migrations) protects the data. Never put a secret or service_role key here.
+const SUPABASE_URL = 'https://gvfdklqlwnsrhynylhcn.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_kcrYFVsnzGs75XAsPcvbjA_-L8ydKvd';
 const site = (env.SITE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && 'https://' + env.VERCEL_PROJECT_PRODUCTION_URL) || DEFAULT_URL).replace(/\/+$/, '');
 
 fs.mkdirSync(out, { recursive: true });
@@ -38,16 +42,16 @@ fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap
 fs.writeFileSync(path.join(out, 'assets/js/env.js'), 'window.LOI_ENV = ' + JSON.stringify({
   SITE_URL: site,
   WHATSAPP_NUMBER: (env.WHATSAPP_NUMBER || '').replace(/\D/g, ''),
-  SUPABASE_URL: env.SUPABASE_URL || '',
-  SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY || '',
-  GOOGLE_OAUTH_ENABLED: env.GOOGLE_OAUTH_ENABLED === 'true' ? 'true' : 'false'
+  SUPABASE_URL: env.SUPABASE_URL || SUPABASE_URL,
+  SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY || SUPABASE_KEY,
+  EMAIL_ACCOUNTS: env.EMAIL_ACCOUNTS === 'true' ? 'true' : 'false'
 }, null, 2) + ';\n');
 // Offline support: list every file and name the cache after their contents.
 const files = [];
 (function walk(dir) { fs.readdirSync(path.join(out, dir), { withFileTypes: true }).forEach((e) => { const p = dir + e.name; if (e.isDirectory()) walk(p + '/'); else files.push(p); }); })('');
-const shell = files.filter((f) => /^(assets|icons)\/|^offline-|^manifest/.test(f) && !/^assets\/scene\//.test(f)).sort();
+const shell = files.filter((f) => /^(assets|icons)\/|^offline-|^manifest/.test(f) && !/^assets\/(scene|vendor\/supabase)/.test(f)).sort();
 const hash = require('crypto').createHash('sha256');
-shell.concat('index.html', files.filter((f) => /^assets\/scene\//.test(f))).forEach((f) => hash.update(f).update(fs.readFileSync(path.join(out, f))));
+shell.concat('index.html', files.filter((f) => /^assets\/(scene|vendor\/supabase)/.test(f))).forEach((f) => hash.update(f).update(fs.readFileSync(path.join(out, f))));
 const sw = path.join(out, 'service-worker.js');
 fs.writeFileSync(sw, put(put(fs.readFileSync(sw, 'utf8'), /const VERSION = 'dev'/, "const VERSION = '" + hash.digest('hex').slice(0, 12) + "'"), /\/\*FILES\*\//, [''].concat(shell).map((f) => JSON.stringify(f)).join(', ')));
 console.log('Built dist/ for ' + site);
