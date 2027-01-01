@@ -33,8 +33,8 @@ If you want real email/password + Google sign-in and cross-device sync:
    Google OAuth.
 3. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` (and optionally
    `EMAIL_ACCOUNTS=true`) either:
-   - directly in `assets/js/env.js` for local testing (copy
-     open `assets/js/env.js` and fill in the two
+   - directly in `assets/js/env.js` for local testing
+     (fill in the two
      values), or
    - as Netlify environment variables if deploying via `netlify.toml` (see
      `docs/NETLIFY_DEPLOYMENT.md`), which generates `env.js` at build time
