@@ -141,10 +141,12 @@
       must(await c.from('user_items').upsert(rows.slice(i, i + 200).map(function (r) { return Object.assign({ user_id: userId }, r); }), { onConflict: 'user_id,kind,item_id' }));
     }
   }
+  // The library's own .in() does not escape quotes inside an id.
+  function quoted(id) { return '"' + String(id).replace(/[\\"]/g, '\\$&') + '"'; }
   async function removeItems(rows) {
     var c = await getClient(), kinds = {}; if (!c) throw new Error('not_configured');
     rows.forEach(function (r) { (kinds[r.kind] = kinds[r.kind] || []).push(r.item_id); });
-    for (var k in kinds) for (var i = 0; i < kinds[k].length; i += 50) must(await c.from('user_items').delete().eq('kind', k).in('item_id', kinds[k].slice(i, i + 50)));
+    for (var k in kinds) for (var i = 0; i < kinds[k].length; i += 50) must(await c.from('user_items').delete().eq('kind', k).filter('item_id', 'in', '(' + kinds[k].slice(i, i + 50).map(quoted).join(',') + ')'));
   }
   async function deleteAccount() {
     var c = await getClient(); if (!c) throw new Error('not_configured');
