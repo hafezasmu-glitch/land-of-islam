@@ -47,7 +47,7 @@ window.LOIShareImage = (function () {
       box = document.createElement('div'); box.id = 'shareImage'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); document.body.appendChild(box);
       box.addEventListener('click', async function (e) {
         var t = e.target; if (t === box || t.closest('[data-close]')) return close();
-        ['theme', 'size'].forEach(function (k) { var b = t.closest('[data-' + k + ']'); if (b) { st[k] = b.getAttribute('data-' + k); render(); } });
+        ['theme', 'size'].forEach(function (k) { var b = t.closest('button[data-' + k + ']'); if (b) { st[k] = b.getAttribute('data-' + k); render(); } });
         if (t.closest('#siSave')) save(await blob());
         if (t.closest('#siShare')) { var b = await blob(), f = new File([b], 'land-of-islam.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () {}); else save(b); }
       });

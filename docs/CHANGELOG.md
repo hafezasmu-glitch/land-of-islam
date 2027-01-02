@@ -4,6 +4,9 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## Share images work again (2 January 2027)
+- In the image window, any click other than on a sky was also read as a choice of sky, because `<html>` carries `data-theme` too. The image then failed, and a download was an empty file. Only the buttons are read now.
+
 ## A daily ayah and hadith for everyday life (2 January 2027)
 - The homepage ayah and hadith are no longer picked by position. Each day has a theme from everyday life, with an ayah, a hadith from Bukhari or Muslim, and a small step for the day: 75 themes in `assets/data/daily.js`. How they were chosen and checked: `docs/DAILY.md`.
 - The reference opens the ayah or the full hadith on the site. The day now changes at the visitor's midnight, also for the daily dua.
