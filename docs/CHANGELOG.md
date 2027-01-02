@@ -6,6 +6,7 @@ upgrade's own testing).
 
 ## Share images are posters (2 January 2027)
 - The image of an ayah, hadith or dua is now a poster: the rendered mosque by the lake seen through a gold arch with a girih border, in the light of the chosen prayer time. Translation and headings are in Anek Bangla. The daily ayah and hadith also carry their theme.
+- The image window now opens above the hadith library, not behind it, and Escape closes only the image window.
 - Three layouts in `share-image.js` (`LAYOUTS`): long texts get a smaller picture and smaller letters. The text is never shortened. All 75 days were tried in all sizes; three long hadiths do not fit the square and the window then suggests Story.
 
 ## Share images work again (2 January 2027)

@@ -116,7 +116,7 @@ window.LOIShareImage = (function () {
         if (t.closest('#siSave')) save(await blob());
         if (t.closest('#siShare')) { var b = await blob(), f = new File([b], 'land-of-islam.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () {}); else save(b); }
       });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('open')) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('open')) { e.stopPropagation(); close(); } }, true);
     }
     box.classList.add('open'); render().then(function () { var b = box.querySelector('[data-close]'); b && b.focus(); });
   }
