@@ -108,7 +108,7 @@
         el.innerHTML = '<p class="daily-theme">' + esc(LOI.pick.apply(null, day[1])) + '</p>' +
           '<div class="ar arabic' + (ar.length > 260 ? ' daily-long' : '') + '" lang="ar" dir="rtl">' + esc(ar) + '</div><div>' + esc(text).replace(/\n/g, '<br>') + '</div>' +
           '<div class="daily-src"><button type="button" class="dua-ref" data-open="' + ref[1] + '">' + esc(ref[0]) + '</button>' + window.LOIVerify.badgeFor(id, 'source_pending', ref[0]) + '</div>' +
-          '<div class="daily-step"><b>' + LOI.pick('আজকের করণীয়', 'A step for today', 'خطوة اليوم') + '</b><p>' + esc(LOI.pick.apply(null, day[7])) + '</p></div>';
+          '<div class="daily-step"><b>' + LOI.pick('আজকে থেকে করণীয়', 'From today on', 'من اليوم فصاعدًا') + '</b><p>' + esc(LOI.pick.apply(null, day[7])) + '</p></div>';
         el.querySelector('[data-open]').addEventListener('click', function () { openRef(ref[1]); });
         imageButton(el, { ar: ar, tr: text, ref: ref[0], theme: LOI.pick.apply(null, day[1]), kind: tab === 'ayah' ? LOI.pick('আজকের আয়াত', 'Ayah of the day', 'آية اليوم') : LOI.pick('আজকের হাদিস', 'Hadith of the day', 'حديث اليوم') });
       } else {

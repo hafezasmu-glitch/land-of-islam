@@ -1,8 +1,8 @@
 # The daily ayah and hadith
 
-`assets/data/daily.js` holds 75 themes from everyday life (anger, parents, neighbours, trade, debt and so on). Each has one ayah, one hadith and one small step for the day. The homepage shows one theme a day and starts again after the last. The day changes at midnight where the visitor is.
+`assets/data/daily.js` holds 75 themes from everyday life (anger, parents, neighbours, trade, debt and so on). Each has one ayah, one hadith and one action to keep for life, shown under “আজকে থেকে করণীয়” (from today on). Do not word an action for a single day. The homepage shows one theme a day and starts again after the last. The day changes at midnight where the visitor is.
 
-One row is: `[id, theme [bn, en, ar], [surah, from, to], [book, hadith number, number in the site's library], hadith Arabic, Bangla, English, step [bn, en, ar]]`
+One row is: `[id, theme [bn, en, ar], [surah, from, to], [book, hadith number, number in the site's library], hadith Arabic, Bangla, English, action [bn, en, ar]]`
 
 - The ayah text is not in the file. It comes from the same source as the Quran page.
 - Hadith are only from Sahih al-Bukhari and Sahih Muslim, copied by program from [hadith-api](https://github.com/fawazahmed0/hadith-api), which the site's library also uses. Do not retype them.
@@ -14,4 +14,4 @@ One row is: `[id, theme [bn, en, ar], [surah, from, to], [book, hadith number, n
 - By Claude, by reading: the ayah, the hadith and its translations are about the theme.
 
 ## What still needs a person
-- Claude chose the themes and pairs, and wrote the theme names and the steps for the day. No scholar has reviewed them.
+- Claude chose the themes and pairs, and wrote the theme names and the actions. No scholar has reviewed them.

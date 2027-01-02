@@ -4,6 +4,9 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## Actions for life, not for one day (2 January 2027)
+- The line under the daily ayah and hadith is now “আজকে থেকে করণীয়” (from today on). All 75 actions were reworded in the three languages as habits to keep for life.
+
 ## Share images are simple posters (2 January 2027)
 - The image of an ayah, hadith or dua is a flat poster: one colour world per prayer, one sun or moon and one small mosque, Arabic from the right edge and the translation from the left. The first version, with a rendered scene and a gold frame, was too busy and is gone.
 - Headings and translation are in Hind Siliguri, which loads only when a poster is opened. Asr has its own colours now.
