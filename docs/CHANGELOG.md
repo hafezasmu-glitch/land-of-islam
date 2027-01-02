@@ -19,6 +19,16 @@ upgrade's own testing).
 - The window opens with the colours of the prayer time it is now at the visitor's place, not always Isha.
 - Long texts get smaller letters and a smaller picture, and are never shortened. All 75 days were tried in all sizes; one long hadith does not fit the square and the window then suggests Story.
 - The image window opens above the hadith library, and Escape closes only the image window.
+## The clock no longer runs hours ahead (2 January 2027)
+- The site compares the device clock with the server's `Date`. It also added `Age`, but Vercel already sends the current time in `Date`, so the clock ran ahead by the age of the cached file (about 4 hours on 2 January). The current and next prayer, countdown, sky, dashboard and "since Maghrib" date were wrong; the prayer times themselves were right. Reminders due in the skipped hours could be left out.
+- `Age` is no longer used, and a correction needs two answers whose `Date` moves on.
+- `times.js` is now `prayer-times.js`, so that devices with the old offline copy get the new code at their first online visit.
+- On the homepage, the sky of another prayer that a visitor taps goes back to the real one after 8 seconds.
+
+## Share images are posters (2 January 2027)
+- The image of an ayah, hadith or dua is now a poster: the rendered mosque by the lake seen through a gold arch with a girih border, in the light of the chosen prayer time. Translation and headings are in Anek Bangla. The daily ayah and hadith also carry their theme.
+- The image window now opens above the hadith library, not behind it, and Escape closes only the image window.
+- Three layouts in `share-image.js` (`LAYOUTS`): long texts get a smaller picture and smaller letters. The text is never shortened. All 75 days were tried in all sizes; three long hadiths do not fit the square and the window then suggests Story.
 
 ## Share images work again (2 January 2027)
 - In the image window, any click other than on a sky was also read as a choice of sky, because `<html>` carries `data-theme` too. The image then failed, and a download was an empty file. Only the buttons are read now.
@@ -76,7 +86,7 @@ upgrade's own testing).
 - Every section has its own page and address (`assets/js/routes.js`, `pages.js`);
   `scripts/build.js` writes one HTML file per page, the sitemap and the offline list.
 - New home page: a mosque scene whose sky follows the prayer times (`sky.js`).
-- Prayer times, countdown, monthly table and qibla (`times.js`, `prayer-page.js`, adhan library).
+- Prayer times, countdown, monthly table and qibla (`prayer-times.js`, `prayer-page.js`, adhan library).
 - Hijri calendar, date converter and Ramadan planner (`hijri.js`); zakat calculator (`zakat.js`).
 - Quran: word by word meaning and tajweed colours from api.quran.com, whole-surah
   listening, five reciters (`quran-plus.js`).

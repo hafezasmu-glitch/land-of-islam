@@ -112,7 +112,9 @@
       '<a href="/prayer">' + place + ', ' + LOI.pick('স্থান বদলান', 'change place', 'تغيير المكان')) + '</a>';
     drawn = n.next + n.current; tick();
   }
-  var drawn = '';
+  var drawn = '', back;
+  // Another time's sky is only a short look; the real one comes back by itself.
+  function live() { clearTimeout(back); preview = null; paint(); draw(); }
   function tick() {
     var el = document.getElementById('skyCount'); if (!el) return;
     var n = T.now(); if (drawn && n.next + n.current !== drawn) { paint(); return draw(); }
@@ -130,10 +132,11 @@
   document.getElementById('skyRibbon').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var k = b.getAttribute('data-k'); preview = preview === k ? null : k; paint(); draw();
+    clearTimeout(back); if (preview) back = setTimeout(live, 8000);
   });
   setInterval(function () { if (!document.hidden && LOIPages.current() === 'home') tick(); }, 1000);
   setInterval(paint, 60000);
-  T.onChange(function () { preview = null; paint(); draw(); });
+  T.onChange(live);
   LOI.onLang(draw);
-  T.syncClock(); document.addEventListener('visibilitychange', function () { if (!document.hidden) { T.syncClock(); paint(); draw(); } });
+  T.syncClock(); document.addEventListener('visibilitychange', function () { if (!document.hidden) { T.syncClock(); live(); } });
 })();

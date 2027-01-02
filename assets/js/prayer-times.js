@@ -55,14 +55,26 @@ window.LOITimes = (function () {
     return !d ? '' : d === 'guess' ? LOI.pick('সময়গুলো ' + n + ' ধরে দেখানো হচ্ছে। সঠিক সময়ের জন্য আপনার এলাকা বাছুন।', 'These times are for ' + n + '. Choose your area for exact times.', 'هذه الأوقات لمدينة ' + n + '. اختر منطقتك للدقة.') :
       LOI.pick('আপনার ডিভাইসের সময় অঞ্চল ' + n + ' থেকে আলাদা। অন্য জায়গায় থাকলে এলাকা বদলে নিন।', 'Your device is in a different time zone from ' + n + '. If you have moved, change your area.', 'منطقة جهازك الزمنية تختلف عن ' + n + '. غيّر منطقتك إن كنت مسافرًا.');
   }
-  // The device clock can be wrong, so compare it with the time the server sends.
+  // The device clock can be wrong, so compare it with the time the server sends. Date is the moment of the answer, also
+  // when Vercel answers from its cache, so Age must never be added: that once put the clock hours ahead.
+  // A copy with an old Date stands still, so a correction counts only if Date has moved on in a second answer.
   function clock() { return Date.now() + skew; }
-  function syncClock() {
+  function setSkew(v) { if (v === skew) return; skew = v; subs.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
+  function serverTime() {
     var a = Date.now();
     return fetch('/manifest.webmanifest?clock=' + a, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-      var b = Date.now(), d = Date.parse(r.headers.get('date')), age = Number(r.headers.get('age')) || 0;
-      if (!d || b - a > 8000) return; d = d + age * 1000 + 500 - (a + b) / 2;
-      if (Math.abs(d) > 45000) { skew = Math.round(d); subs.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); } else skew = 0;
+      var b = Date.now(), d = Date.parse(r.headers.get('date'));
+      return r.ok && d && b - a <= 8000 ? { at: d, off: Math.round(d + 500 - (a + b) / 2) } : null;
+    });
+  }
+  function syncClock() {
+    return serverTime().then(function (x) {
+      if (!x) return;
+      if (Math.abs(x.off) <= 45000) return setSkew(0);
+      return new Promise(function (ok) { setTimeout(ok, 4000); }).then(serverTime).then(function (y) {
+        if (!y) return;
+        setSkew(y.at - x.at >= 2000 && Math.abs(y.off) > 45000 ? y.off : 0);
+      });
     }).catch(function () {});
   }
 
