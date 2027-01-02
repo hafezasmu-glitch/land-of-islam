@@ -7,3 +7,8 @@
 @font-face{font-family:"Scheherazade New";font-weight:400;font-display:swap;src:url(../fonts/scheherazade-new-arabic-400-normal.woff2) format("woff2");}
 @font-face{font-family:"Scheherazade New";font-weight:700;font-display:swap;src:url(../fonts/scheherazade-new-arabic-700-normal.woff2) format("woff2");}
 @font-face{font-family:"Noto Naskh Arabic";font-weight:400 700;font-display:swap;src:url(../fonts/noto-naskh-arabic-arabic-wght-normal.woff2) format("woff2");unicode-range:U+600-6FF,U+750-77F,U+870-8FF,U+FB50-FDFF,U+FE70-FEFC;}
+/* Used only on the share posters, so it loads only when one is opened. */
+@font-face{font-family:"Hind Siliguri";font-weight:500;font-display:swap;src:url(../fonts/hind-siliguri-bengali-500-normal.woff2) format("woff2");unicode-range:U+951-952,U+964-965,U+980-9FF,U+200B-200D,U+20B9,U+25CC;}
+@font-face{font-family:"Hind Siliguri";font-weight:500;font-display:swap;src:url(../fonts/hind-siliguri-latin-500-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2212;}
+@font-face{font-family:"Hind Siliguri";font-weight:700;font-display:swap;src:url(../fonts/hind-siliguri-bengali-700-normal.woff2) format("woff2");unicode-range:U+951-952,U+964-965,U+980-9FF,U+200B-200D,U+20B9,U+25CC;}
+@font-face{font-family:"Hind Siliguri";font-weight:700;font-display:swap;src:url(../fonts/hind-siliguri-latin-700-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2212;}
