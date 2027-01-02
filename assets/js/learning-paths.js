@@ -62,7 +62,7 @@
     salah: '<path d="M12 3v6M9 6h6"/><path d="M6 21v-4a6 6 0 0 1 12 0v4"/><circle cx="12" cy="12" r="2.4"/>',
     quran: '<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5Z"/><path d="M12 6v13"/>',
     seerah: '<path d="M5 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8M5 5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2M5 5v14M9 9h6M9 12h6M9 15h4"/>',
-    dua_sunnah: '<path d="M7 11c-.5-2.8-.3-5.2.2-7"/><path d="M12 21c5-1.5 7-4.5 7-9V6l-8 .5L4 6v6c0 4.5 3 7.5 7 9Z"/>',
+    dua_sunnah: '<use href="#i-dua"/>',
     character: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>',
     newmuslim: '<path d="M12 2 13.4 9.6 21 12 13.4 14.4 12 22 10.6 14.4 3 12 10.6 9.6Z"/>',
     kids: '<path d="M4 19h16M6 19V9l6-4 6 4v10"/><path d="M10 19v-5h4v5"/>'

@@ -458,11 +458,12 @@
   const SECTION_ICONS = {
     quran: '<svg class="li-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5Z"/><path d="M12 6v13"/></svg>',
     hadith: '<svg class="li-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9a3 3 0 0 1 3 3V19a2.5 2.5 0 0 0-2.5-2.5H5Z"/><path d="M8 8.3h6M8 11.3h6M8 14.3h4"/></svg>',
-    duas: '<svg class="li-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11c-.5-2.8-.3-5.2.2-7"/><path d="M3.8 13.8c3.6-1.3 5.4-.5 6.1 2"/></svg>',
+    duas: '<svg class="li-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dua"/></svg>',
     embedded: '<svg class="li-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13 10 18 19 7"/></svg>'
   };
 
   let lastManifest = null;
+  function num(x) { return window.LOI && LOI.digits ? LOI.digits(x) : String(x); }
 
   async function renderModal() {
     if (!modal) return;
@@ -490,7 +491,7 @@
         '<div class="loi-row-icon">' + SECTION_ICONS[r.key] + '</div>' +
         '<div class="loi-row-main">' +
           '<div class="loi-row-title">' + tt(r.titleKey) + '</div>' +
-          '<div class="loi-row-sub">' + tt(r.noteKey) + ' &middot; ' + r.sec.completed.length + '/' + r.sec.total + '</div>' +
+          '<div class="loi-row-sub">' + tt(r.noteKey) + ' &middot; ' + num(r.sec.completed.length + '/' + r.sec.total) + '</div>' +
         '</div>' +
         '<div class="loi-row-actions">' + statusHtml +
           (showBtn ? '<button type="button" class="loi-mini-btn loi-section-dl" data-section="' + r.key + '">' + tt(btnLabel) + '</button>' : '') +
@@ -506,14 +507,13 @@
       { titleKey: 'nav_quiz_full' },
       { titleKey: 'nav_tasbih_full' }
     ];
-    html += embedded.map(function (r) {
-      return '<div class="loi-row">' +
+    html += '<h4 class="loi-rows-h">' + tt('status_embedded') + '</h4>' + embedded.map(function (r) {
+      return '<div class="loi-row is-in">' +
         '<div class="loi-row-icon">' + SECTION_ICONS.embedded + '</div>' +
         '<div class="loi-row-main">' +
           '<div class="loi-row-title">' + tt(r.titleKey) + '</div>' +
           (r.noteKey ? '<div class="loi-row-sub">' + tt(r.noteKey) + '</div>' : '') +
         '</div>' +
-        '<div class="loi-row-actions">' + chip('st-complete', 'status_embedded') + '</div>' +
       '</div>';
     }).join('');
 
@@ -523,7 +523,7 @@
     const overallTotal = manifest.quran.total + manifest.hadith.total + manifest.duas.total;
     const pct = overallTotal ? Math.round((overallDone / overallTotal) * 100) : 0;
     if (overallFill) overallFill.style.width = pct + '%';
-    if (overallLabel) overallLabel.textContent = tt('overall_label') + ' — ' + pct + '% (' + overallDone + '/' + overallTotal + ')';
+    if (overallLabel) overallLabel.textContent = tt('overall_label') + ': ' + num(pct + '% (' + overallDone + '/' + overallTotal + ')');
     if (downloadAllBtn) downloadAllBtn.disabled = downloadInFlight;
 
     if (successNote) successNote.style.display = (overallTotal && overallDone >= overallTotal) ? 'flex' : 'none';
@@ -563,9 +563,9 @@
     if (overallFill) overallFill.style.width = pct + '%';
     if (overallLabel) {
       const sectionLabelKey = p.section === 'quran' ? 'nav_quran' : (p.section === 'hadith' ? 'nav_hadith' : 'nav_dua_full');
-      overallLabel.textContent = tt(sectionLabelKey) + ' — ' + p.sectionDone + '/' + p.sectionTotal +
-        (p.sectionFailed ? ' (' + p.sectionFailed + ' failed)' : '') +
-        ' &middot; ' + tt('overall_label') + ' ' + pct + '%';
+      overallLabel.textContent = tt(sectionLabelKey) + ': ' + num(p.sectionDone + '/' + p.sectionTotal) +
+        (p.sectionFailed ? ' (' + tt('status_failed') + ': ' + num(p.sectionFailed) + ')' : '') +
+        ' · ' + tt('overall_label') + ' ' + num(pct + '%');
     }
   }
 

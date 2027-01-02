@@ -88,7 +88,6 @@ nav.main-links .explore-menu a{color:var(--ink);padding:8px 10px;}
 .loi-new-section .container{max-width:1200px;}
 .loi-new-section .glass{background:var(--surface)!important;} .loi-new-section .glass+.grid,.loi-new-section .glass+div{margin-top:20px;}
 .yt-card{background:var(--surface)!important;} .yt-btn,.yt-btn:hover{background:#C4171D!important;box-shadow:none!important;border-radius:10px!important;} .yt-icon{box-shadow:none!important;}
-.journey-panel{background:var(--girih),#0B5A4E!important;box-shadow:none!important;border-radius:20px;color:#fff;} .journey-panel::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(11,90,78,.88);} .journey-panel::after{display:none;} .journey-panel *{color:#fff!important;background:none!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;}
 footer h5{color:var(--text);font-weight:650;}
 
 /* Quiz and its badge */

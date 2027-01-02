@@ -68,5 +68,4 @@ body:not([data-page="home"]) section[data-route]:not([data-route~="home"]){min-h
   footer{padding-top:36px;} footer .yt-card{padding:18px;margin-bottom:30px;}
   .footer-grid{grid-template-columns:1fr 1fr;gap:22px 18px;margin-bottom:26px;} .footer-brand{grid-column:1/-1;}
   .footer-col h5{margin-bottom:4px;font-size:1rem;} .footer-col a{font-size:1rem;padding:9px 0;min-height:44px;}
-  .journey-panel{padding:18px;}
 }

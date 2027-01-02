@@ -4,6 +4,12 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## Offline library on phones, dua icon, journey line (2 January 2027)
+- Offline library window: on phones the text has the full width, with the status and button below it. Before, they covered each other and the main button ran out of the window. What is always offline is now one list under one heading, and the progress line no longer shows `&middot;`.
+- The offline badge and the short messages appear above the phone's bottom menu, not on it.
+- One dua icon everywhere: two raised open hands, `#i-dua` at the top of `index.html`.
+- "Our journey began" in the footer is a slim line with a crescent instead of a card.
+
 ## Actions for life, not for one day (2 January 2027)
 - The line under the daily ayah and hadith is now “আজকে থেকে করণীয়” (from today on). All 75 actions were reworded in the three languages as habits to keep for life.
 
