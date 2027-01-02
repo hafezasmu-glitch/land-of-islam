@@ -2843,13 +2843,15 @@ const SURAH_PLACE={
   makkah:'<svg class="so-place" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4h15v16h-15ZM2.5 20h19M4.5 8h15M4.5 10.5h15M13 20v-6h3.5v6"/></svg>',
   madinah:'<svg class="so-place" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v3M5.5 15c-1-5 3-7 6.5-9.5 3.5 2.5 7.5 4.5 6.5 9.5ZM5.5 15v5.5h13V15M9.5 20.5v-2a2.5 2.5 0 0 1 5 0v2"/></svg>'
 };
-function surahOpening(s){
+// Al-Fatihah passes its ayah 1 as `first`: there the Bismillah is that ayah, so the whole ayah sits in the box.
+function surahOpening(s,first){
   const L=(bn,en,ar)=>LANG==='en'?en:LANG==='ar'?ar:bn;
   const num=n=>LANG==='en'?String(n):String(n).replace(/\d/g,d=>(LANG==='ar'?'٠١٢٣٤٥٦٧٨٩':'০১২৩৪৫৬৭৮৯')[d]);
   const makki=s.tag==='মক্কী', art=document.querySelector('.sky-bismillah svg');
+  const script=art?art.outerHTML:'<p class="arabic" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>';
   let basmala='';
   if(s.n===9) basmala=`<p class="so-none">${L('এই সূরার শুরুতে বিসমিল্লাহ নেই','This surah does not open with the Bismillah','لا تُفتتح هذه السورة بالبسملة')}</p>`;
-  else if(s.n!==1) basmala=`<div class="so-basmala">${art?art.outerHTML:'<p class="arabic" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>'}${LANG==='ar'?'':`<p>${L('শুরু করছি আল্লাহর নামে যিনি পরম করুণাময়, অতি দয়ালু।','In the name of Allah, the Entirely Merciful, the Especially Merciful.','')}</p>`}</div>`;
+  else basmala=first?`<div class="so-basmala so-ayah">${script}${first}</div>`:`<div class="so-basmala">${script}${LANG==='ar'?'':`<p>${L('শুরু করছি আল্লাহর নামে যিনি পরম করুণাময়, অতি দয়ালু।','In the name of Allah, the Entirely Merciful, the Especially Merciful.','')}</p>`}</div>`;
   return `
     <div class="surah-open">
       <div class="so-name" lang="ar" dir="rtl">${s.ar}</div>
@@ -2881,9 +2883,7 @@ async function renderReader(){
     return;
   }
   if(myToken!==readerToken) return; // a newer surah was opened while this was loading
-  pane.innerHTML=`
-    ${surahOpening(surah)}
-    ${ayahs.map(a=>{
+  const blocks=ayahs.map(a=>{
       const id='q-'+surah.n+'-'+a.num;
       return `<div class="ayah-block" data-n="${a.num}">
         <span class="ayah-num-badge">${a.num}</span>
@@ -2897,7 +2897,10 @@ async function renderReader(){
           <button onclick="shareAyahText(${surah.n},${a.num})" aria-label="Share"><svg class='li-ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M9 15 15 9'/><path d='M10 6l1.5-1.5a4 4 0 0 1 5.7 5.7L15.5 12'/><path d='M14 18l-1.5 1.5a4 4 0 0 1-5.7-5.7L8.5 12'/></svg></button>
         </div>
       </div>`;
-    }).join('')}
+    });
+  pane.innerHTML=`
+    ${surahOpening(surah,surah.n===1?blocks.shift():'')}
+    ${blocks.join('')}
     <p class="so-source">${t('quran_source_line')}</p>
   `;
 }

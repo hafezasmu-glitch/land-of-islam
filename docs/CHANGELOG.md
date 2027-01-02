@@ -9,7 +9,7 @@ upgrade's own testing).
 - The reference opens the ayah or the full hadith on the site. The day now changes at the visitor's midnight, also for the daily dua.
 
 ## Surah openings (2 January 2027)
-- Every surah on `/quran` opens with one box (`surahOpening` in `assets/js/site.js`): Arabic and Bangla name, number, ayah count, Meccan or Medinan, and the Bismillah. The ayahs start below the box. Al-Fatihah has no separate Bismillah because it is its ayah 1, and at-Tawbah has none.
+- Every surah on `/quran` opens with one box (`surahOpening` in `assets/js/site.js`): Arabic and Bangla name, number, ayah count, Meccan or Medinan, and the Bismillah. The ayahs start below the box. In al-Fatihah the Bismillah in the box is ayah 1 itself, with its buttons, and the list goes on from ayah 2. At-Tawbah has none.
 - The text source writes the Bismillah into ayah 1 of the other 112 surahs. `withoutBasmala` takes it out, also from text already saved on a device, so ayah 1 is also right when it is copied, shared or made into an image.
 - The names of the sources moved to the end of the surah. Ayah counts and places of revelation were compared with the Quran.com data: all 114 agree.
 

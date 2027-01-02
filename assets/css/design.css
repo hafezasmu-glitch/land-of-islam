@@ -237,6 +237,12 @@ html[data-theme="light"]{--gold-300:#7A5810;--gold-500:#8A6413;}
 .so-basmala svg{display:block;width:min(100%,420px);height:auto;margin:0 auto 12px;fill:#F0D594;}
 .so-basmala .arabic{font-family:var(--font-quran);font-size:1.9rem;line-height:2;color:#F0D594;}
 .so-basmala p{font-family:var(--font-read);font-size:1rem;color:#D5E2DB;}
+/* Ayah 1 of al-Fatihah: the calligraphy stands for its text until word meanings or tajweed colours are on. */
+.so-ayah{--text:#EAF1EC;--text-dim:#D5E2DB;--text-faint:#BFD3CB;--accent:#F0D594;--accent-2:#5CC7A8;--surface:rgba(255,255,255,.06);--surface-strong:rgba(255,255,255,.1);--border:rgba(240,213,148,.3);}
+.so-ayah .ayah-block{padding:0!important;border:0;} .so-ayah .ayah-num-badge{margin:4px 0 8px;}
+.so-ayah .ayah-ar{display:none;text-align:center;} .so-ayah .ayah-actions{justify-content:center;}
+.so-ayah:has(.qw,[class^="tj-"])>svg{display:none;} .so-ayah:has([class^="tj-"]) .ayah-ar{display:block;} .so-ayah .is-words .ayah-ar{display:flex!important;justify-content:center;}
+.so-ayah .ayah-actions svg{width:20px;margin:0;fill:none;} .so-ayah .loi-verify-badge svg{width:11px;}
 .so-none{margin-top:20px;font-size:1rem;color:#D5E2DB;}
 @media(max-width:480px){.surah-open{padding:16px 16px 24px;border-radius:20px;} .so-facts li{padding:0 10px;gap:5px;} .so-basmala{margin-top:24px;}}
 .so-source{padding-top:22px;border-top:1px dashed var(--border);font-size:.9rem;color:var(--text-faint);}
