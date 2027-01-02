@@ -104,7 +104,7 @@
   pane.addEventListener('click', function (e) {
     var w = e.target.closest('.qw'); if (w && w.dataset.audio) { if (word) word.pause(); if (window.currentAyahAudio) window.currentAyahAudio.pause(); word = new Audio('https://audio.qurancdn.com/' + w.dataset.audio); word.play().catch(function () { showToast(t('audio_load_fail')); }); return; }
     var im = e.target.closest('[data-image]'); if (!im) return; var n = Number(im.closest('.ayah-block').dataset.n), s = currentSurah;
-    fetchSurahAyahs(s.n).then(function (l) { var a = l.find(function (x) { return x.num === n; }); LOIShareImage.open({ ar: a.ar, tr: P(a.bn, a.en, ''), ref: P('সূরা ', 'Surah ', 'سورة ') + P(surahDisplayName(s), surahDisplayName(s), s.ar) + ' ' + N(s.n + ':' + n) }); });
+    fetchSurahAyahs(s.n).then(function (l) { var a = l.find(function (x) { return x.num === n; }); LOIShareImage.open({ ar: a.ar, tr: P(a.bn, a.en, ''), ref: P('সূরা ', 'Surah ', 'سورة ') + P(surahDisplayName(s), surahDisplayName(s), s.ar) + ' ' + N(s.n + ':' + n), kind: P('কুরআনের আয়াত', 'From the Quran', 'من القرآن الكريم') }); });
   });
   function setup() {
     var fresh = pane.querySelectorAll('.ayah-block:not([data-qp])'); if (!fresh.length) return;

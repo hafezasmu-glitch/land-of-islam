@@ -110,7 +110,7 @@
           '<div class="daily-src"><button type="button" class="dua-ref" data-open="' + ref[1] + '">' + esc(ref[0]) + '</button>' + window.LOIVerify.badgeFor(id, 'source_pending', ref[0]) + '</div>' +
           '<div class="daily-step"><b>' + LOI.pick('আজকের করণীয়', 'A step for today', 'خطوة اليوم') + '</b><p>' + esc(LOI.pick.apply(null, day[7])) + '</p></div>';
         el.querySelector('[data-open]').addEventListener('click', function () { openRef(ref[1]); });
-        imageButton(el, { ar: ar, tr: text, ref: ref[0] });
+        imageButton(el, { ar: ar, tr: text, ref: ref[0], theme: LOI.pick.apply(null, day[1]), kind: tab === 'ayah' ? LOI.pick('আজকের আয়াত', 'Ayah of the day', 'آية اليوم') : LOI.pick('আজকের হাদিস', 'Hadith of the day', 'حديث اليوم') });
       } else {
         var cats = safe(function () { return DUA_CATS; }, []);
         if (!cats.length) throw new Error('no data');
@@ -121,7 +121,7 @@
         el.innerHTML = '<div class="ar arabic">' + esc(d.ar).replace(/\n/g, '<br>') + '</div><div>' + esc(LOI.pick(d.bn, d.en, '')).replace(/\n/g, '<br>') + '</div>' +
           '<div class="loi-evidence-ref">' + esc(d.source) + '</div>' +
           window.LOIVerify.badgeFor('dua:id:' + d.id, 'source_pending', d.source);
-        imageButton(el, { ar: d.ar, tr: LOI.pick(d.bn, d.en, ''), ref: d.source });
+        imageButton(el, { ar: d.ar, tr: LOI.pick(d.bn, d.en, ''), ref: d.source, kind: LOI.pick('আজকের দোয়া', 'Dua of the day', 'دعاء اليوم') });
       }
     } catch (e) {
       el.innerHTML = '<p style="color:var(--text-faint);">' + tr('home_daily_offline') + '</p>';

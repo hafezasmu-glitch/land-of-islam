@@ -312,7 +312,7 @@
       b.setAttribute('aria-pressed', s); b.textContent = s ? '★ ' + T('isSaved') : '☆ ' + T('save');
     } else if (act === 'copy') {
       navigator.clipboard.writeText(body + '\n\n' + ref + '\n' + link(bid, n)).then(function () { toast(t('copied')); }, function () { toast(t('copy_failed')); });
-    } else if (act === 'image') LOIShareImage.open({ ar: r.text.ar, tr: LOI.pick(r.text.bn || r.text.en, r.text.en, ''), ref: ref });
+    } else if (act === 'image') LOIShareImage.open({ ar: r.text.ar, tr: LOI.pick(r.text.bn || r.text.en, r.text.en, ''), ref: ref, kind: LOI.pick('হাদিস', 'Hadith', 'حديث') });
     else if (act === 'share') loiShare(ref, body + '\n\n' + link(bid, n));
     else if (act === 'report') window.LOIReport.open({ contentId: 'hadith:' + bid + ':' + n, reference: bk.en + ' #' + n });
   }

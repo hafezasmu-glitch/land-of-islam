@@ -4,6 +4,10 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## Share images are posters (2 January 2027)
+- The image of an ayah, hadith or dua is now a poster: the rendered mosque by the lake seen through a gold arch with a girih border, in the light of the chosen prayer time. Translation and headings are in Anek Bangla. The daily ayah and hadith also carry their theme.
+- Three layouts in `share-image.js` (`LAYOUTS`): long texts get a smaller picture and smaller letters. The text is never shortened. All 75 days were tried in all sizes; three long hadiths do not fit the square and the window then suggests Story.
+
 ## Share images work again (2 January 2027)
 - In the image window, any click other than on a sky was also read as a choice of sky, because `<html>` carries `data-theme` too. The image then failed, and a download was an empty file. Only the buttons are read now.
 
