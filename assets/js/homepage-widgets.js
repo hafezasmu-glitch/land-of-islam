@@ -6,8 +6,7 @@
    Learning, Learning Paths preview, Quran shortcut, Daily Ayah/
    Hadith/Dua, Daily Routine, Popular Lessons, Quiz Challenge,
    Recently Added) using ONLY existing data/functions — the same
-   fetchSurahAyahs/fetchHadith/fetchDuas/HADITH_REFS/DUA_CATS/
-   KNOWLEDGE_ARTICLES the rest of the site already uses.
+   fetchSurahAyahs/fetchDuas/DUA_CATS/KNOWLEDGE_ARTICLES the rest of the site already uses.
    ============================================================ */
 (function () {
   'use strict';
@@ -16,7 +15,8 @@
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
   function safe(fn, fb) { try { return fn(); } catch (e) { return fb; } }
   function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-  function dayIndex(mod) { var d = new Date(); var n = Math.floor(d.getTime() / 86400000); return n % mod; }
+  // The day changes at midnight where the visitor is.
+  function dayIndex(mod) { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) % mod; }
 
   /* ---------- Continue Learning ---------- */
   function renderContinue() {
@@ -80,30 +80,37 @@
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost daily-image'; b.textContent = LOI.pick('ছবি বানিয়ে শেয়ার করুন', 'Share as an image', 'شارك كصورة');
     b.addEventListener('click', function () { LOIShareImage.open(item); }); el.appendChild(b);
   }
+  var dailyData = null;
+  function loadDaily() {
+    if (!dailyData) dailyData = new Promise(function (done, fail) {
+      var s = document.createElement('script'); s.src = '/assets/data/daily.js';
+      s.onload = function () { if (window.LOI_DAILY) done(window.LOI_DAILY); else fail(new Error('daily data')); };
+      s.onerror = function () { fail(new Error('daily data')); };
+      document.head.appendChild(s);
+    }).catch(function (e) { dailyData = null; throw e; });
+    return dailyData;
+  }
   async function loadDailyContent() {
     var el = document.getElementById('loiDailyBody');
     if (!el) return;
     try {
-      if (dailyTab === 'ayah') {
-        var surahs = safe(function () { return SURAHS; }, []);
-        if (!surahs.length) throw new Error('no data');
-        var s = surahs[dayIndex(surahs.length)];
-        var ayahs = await fetchSurahAyahs(s.n);
-        var a = ayahs[dayIndex(ayahs.length)];
-        var name = safe(function () { return surahDisplayName(s); }, 'Surah ' + s.n);
-        el.innerHTML = '<div class="ar arabic">' + a.ar + '</div><div>' + esc(LOI.pick(a.bn, a.en, '')) + '</div>' +
-          '<div class="loi-evidence-ref">' + esc(name) + ' ' + s.n + ':' + a.num + '</div>' +
-          window.LOIVerify.badgeFor('quran:' + s.n + ':' + a.num, 'source_pending', name + ' ' + s.n + ':' + a.num);
-        imageButton(el, { ar: a.ar, tr: LOI.pick(a.bn, a.en, ''), ref: LOI.pick('সূরা ', 'Surah ', 'سورة ') + name + ' ' + LOI.digits(s.n + ':' + a.num) });
-      } else if (dailyTab === 'hadith') {
-        var refs = safe(function () { return HADITH_REFS; }, []);
-        if (!refs.length) throw new Error('no data');
-        var ref = refs[dayIndex(refs.length)];
-        var h = await fetchHadith(ref);
-        el.innerHTML = '<div class="ar arabic">' + h.ar + '</div><div>' + esc(LOI.pick(h.bn || h.en, h.en, '')) + '</div>' +
-          '<div class="loi-evidence-ref">' + esc(h.collection) + ' #' + h.number + (h.grade ? ' • ' + esc(h.grade) : '') + '</div>' +
-          window.LOIVerify.badgeFor('hadith:' + ref.collection + ':' + ref.number, 'source_pending', h.collection + ' #' + h.number);
-        imageButton(el, { ar: h.ar, tr: LOI.pick(h.bn || h.en, h.en, ''), ref: h.collection + ' ' + LOI.digits(h.number) });
+      if (dailyTab !== 'dua') {
+        var tab = dailyTab, rows = await loadDaily(), day = rows[dayIndex(rows.length)], v = day[2], h = day[3], ar, text, ref, id;
+        if (tab === 'ayah') {
+          var ayahs = (await fetchSurahAyahs(v[0])).slice(v[1] - 1, v[2]);
+          ar = ayahs.map(function (a) { return a.ar + (v[2] > v[1] ? ' \u06DD' + String(a.num).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) : ''); }).join(' ');
+          text = ayahs.map(function (a) { return LOI.pick(a.bn, a.en, ''); }).join('\n');
+          ref = duaRef(['quran'].concat(v)); id = 'quran:' + v[0] + ':' + v[1];
+        } else {
+          ar = day[4]; text = LOI.pick(day[5], day[6], ''); ref = duaRef([h[0], h[1], h[2]]); id = 'hadith:' + h[0] + ':' + h[2];
+        }
+        if (tab !== dailyTab || !el.isConnected) return; // another tab was opened while this was loading
+        el.innerHTML = '<p class="daily-theme">' + esc(LOI.pick.apply(null, day[1])) + '</p>' +
+          '<div class="ar arabic' + (ar.length > 260 ? ' daily-long' : '') + '" lang="ar" dir="rtl">' + esc(ar) + '</div><div>' + esc(text).replace(/\n/g, '<br>') + '</div>' +
+          '<div class="daily-src"><button type="button" class="dua-ref" data-open="' + ref[1] + '">' + esc(ref[0]) + '</button>' + window.LOIVerify.badgeFor(id, 'source_pending', ref[0]) + '</div>' +
+          '<div class="daily-step"><b>' + LOI.pick('আজকের করণীয়', 'A step for today', 'خطوة اليوم') + '</b><p>' + esc(LOI.pick.apply(null, day[7])) + '</p></div>';
+        el.querySelector('[data-open]').addEventListener('click', function () { openRef(ref[1]); });
+        imageButton(el, { ar: ar, tr: text, ref: ref[0] });
       } else {
         var cats = safe(function () { return DUA_CATS; }, []);
         if (!cats.length) throw new Error('no data');

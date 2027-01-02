@@ -3041,11 +3041,15 @@ async function copyDua(id){
   const text=[bn?d.titleBn:d.titleEn,d.ar,...(LANG==='ar'?[]:[bn?d.translitBn:d.translit,bn?d.bn:d.en]),t('source_label')+': '+duaSource(d)+' (Land of Islam)'].join('\n\n');
   navigator.clipboard&&navigator.clipboard.writeText(text).then(()=>showToast(t('copied')));
 }
-document.getElementById('duaGrid').addEventListener('click',e=>{
-  const b=e.target.closest('[data-open]'); if(!b) return;
-  const [kind,a,n]=b.dataset.open.split(':');
+/* Opens what duaRef() points to: a verse in the reader, or a hadith in the library */
+function openRef(ref){
+  const [kind,a,n]=ref.split(':');
   if(kind==='quran') LOIMushaf.open(LOIMushaf.index(+a,+n));
   else{ LOIPages.go('hadith'); LOIHadith.goTo(kind,+a); }
+}
+document.getElementById('duaGrid').addEventListener('click',e=>{
+  const b=e.target.closest('[data-open]'); if(!b) return;
+  openRef(b.dataset.open);
 });
 { let wait; document.getElementById('duaSearch').addEventListener('input',e=>{ clearTimeout(wait); wait=setTimeout(()=>{ setDuaQuery(e.target.value); renderDuaPills(); renderDuaGrid(); },200); }); }
 renderDuaPills();renderDuaGrid();

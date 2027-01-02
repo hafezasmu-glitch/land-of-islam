@@ -4,6 +4,10 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## A daily ayah and hadith for everyday life (2 January 2027)
+- The homepage ayah and hadith are no longer picked by position. Each day has a theme from everyday life, with an ayah, a hadith from Bukhari or Muslim, and a small step for the day: 75 themes in `assets/data/daily.js`. How they were chosen and checked: `docs/DAILY.md`.
+- The reference opens the ayah or the full hadith on the site. The day now changes at the visitor's midnight, also for the daily dua.
+
 ## Surah openings (2 January 2027)
 - Every surah on `/quran` opens with a name plate (`surahOpening` in `assets/js/site.js`): Arabic and Bangla name, number, ayah count, Meccan or Medinan, then the Bismillah. Al-Fatihah has no separate Bismillah because it is its ayah 1, and at-Tawbah has none.
 - The text source writes the Bismillah into ayah 1 of the other 112 surahs. `withoutBasmala` takes it out, also from text already saved on a device, so ayah 1 is also right when it is copied, shared or made into an image.
