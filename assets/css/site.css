@@ -358,8 +358,6 @@ html.perf-lite .glass{backdrop-filter:none;-webkit-backdrop-filter:none;backgrou
 .surah-tag{font-size:.68rem;color:var(--text-faint);}
 
 .reader{padding:30px;}
-.reader-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;flex-wrap:wrap;gap:14px;}
-.reader-head h3{font-size:1.5rem;}
 .ayah-block{padding:22px 0;border-bottom:1px dashed var(--border);}
 .ayah-block:last-child{border-bottom:none;}
 .ayah-num-badge{width:26px;height:26px;border-radius:50%;background:var(--surface-strong);border:1px solid var(--accent);color:var(--accent);font-size:.68rem;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;}
@@ -1070,7 +1068,6 @@ a,button,.icon-btn,.pill,.tctrl,.quiz-opt,.surah-item,.h-actions button,.ayah-ac
   /* --- quran --- */
   .quran-layout{gap:14px;}
   .reader{padding:18px;}
-  .reader-head h3{font-size:1.2rem;}
   .surah-list{max-height:380px;}
   .surah-item{padding:12px 13px;gap:10px;}
   .surah-num{width:32px;height:32px;font-size:.7rem;}

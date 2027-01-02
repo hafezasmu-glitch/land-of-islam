@@ -4,6 +4,11 @@ All entries are additive/non-destructive unless explicitly noted (see
 `docs/MIGRATION_NOTES.md` for the two small UI fixes made during this
 upgrade's own testing).
 
+## Surah openings (2 January 2027)
+- Every surah on `/quran` opens with a name plate (`surahOpening` in `assets/js/site.js`): Arabic and Bangla name, number, ayah count, Meccan or Medinan, then the Bismillah. Al-Fatihah has no separate Bismillah because it is its ayah 1, and at-Tawbah has none.
+- The text source writes the Bismillah into ayah 1 of the other 112 surahs. `withoutBasmala` takes it out, also from text already saved on a device, so ayah 1 is also right when it is copied, shared or made into an image.
+- The names of the sources moved to the end of the surah. Ayah counts and places of revelation were compared with the Quran.com data: all 114 agree.
+
 ## Duas with Bangla, sources and search (1 January 2027)
 - 215 duas in 25 categories instead of 8 lists fetched from another site. Each has Arabic, Bangla and Latin pronunciation, Bangla and English meaning, and its source. A source opens the verse or hadith on this site. Hadith from the four Sunan show their grade.
 - The duas are our own file, `assets/data/duas.js`, so they also work offline. Where they come from, how they were checked, and what still needs a scholar: `docs/DUAS.md`.

@@ -124,7 +124,7 @@
   function enhanceReader() {
     var pane = document.getElementById('readerPane');
     if (!pane) return;
-    var headEl = pane.querySelector('.reader-head h3');
+    var headEl = pane.querySelector('.surah-open h3');
     var headText = headEl ? headEl.textContent.trim() : '';
     pane.querySelectorAll('.ayah-block:not([data-loi-verified])').forEach(function (block) {
       block.setAttribute('data-loi-verified', '1');

@@ -544,13 +544,21 @@ const AYAH_CACHE={};
    If IndexedDB is unavailable for any reason this silently falls back to
    the original network-only behaviour. No Quran text is ever generated —
    only the verified Al Quran Cloud response is ever stored/returned. */
+// The source writes the opening Bismillah into ayah 1 of every surah except al-Fatihah (where it is ayah 1)
+// and at-Tawbah (which has none). It is shown above the surah instead, so ayah 1 starts where it does in the mushaf.
+function withoutBasmala(surahNum,ayahs){
+  const first=ayahs[0], text=first&&first.ar?first.ar.replace(/^\uFEFF/,'').trim():'';
+  const head=surahNum===1||surahNum===9?null:text.match(/^(?:\S+\s+){4}/);
+  const bare=head&&head[0].replace(/[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/\u0671/g,'\u0627').trim().split(/\s+/).join(' ');
+  return bare==='بسم الله الرحمن الرحيم' ? [Object.assign({},first,{ar:text.slice(head[0].length)}),...ayahs.slice(1)] : ayahs;
+}
 async function fetchSurahAyahs(surahNum){
   if(AYAH_CACHE[surahNum]) return AYAH_CACHE[surahNum];
   if(window.LOIOfflineDB){
     try{
       const cached=await window.LOIOfflineDB.getQuranSurah(surahNum);
       if(cached && cached.ayahs && cached.ayahs.length){
-        return AYAH_CACHE[surahNum]=cached.ayahs;
+        return AYAH_CACHE[surahNum]=withoutBasmala(surahNum,cached.ayahs);
       }
     }catch(e){ /* IndexedDB unavailable — fall through to network */ }
   }
@@ -560,13 +568,13 @@ async function fetchSurahAyahs(surahNum){
   if(!res.ok) throw new Error('Quran API error '+res.status);
   const json=await res.json();
   const [ar,en,bn]=json.data;
-  const ayahs=ar.ayahs.map((a,i)=>({
+  const ayahs=withoutBasmala(surahNum,ar.ayahs.map((a,i)=>({
     num:a.numberInSurah,
     globalNum:a.number,
     ar:a.text,
     en:en.ayahs[i].text,
     bn:bn.ayahs[i].text
-  }));
+  })));
   AYAH_CACHE[surahNum]=ayahs;
   if(window.LOIOfflineDB){ try{ await window.LOIOfflineDB.putQuranSurah(surahNum,ayahs); }catch(e){} }
   return ayahs;
@@ -2830,18 +2838,41 @@ function pageOpen(page,draw){
   return false;
 }
 document.addEventListener('loi:page',e=>{ const draw=waitingDraws[e.detail]; if(draw){ delete waitingDraws[e.detail]; draw(); } });
+/* The opening of a surah: its name, number, ayah count and place of revelation, then the Bismillah. */
+const SURAH_STAR='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 40.5 11.5H52.5V23.5L61 32 52.5 40.5V52.5H40.5L32 61 23.5 52.5H11.5V40.5L3 32 11.5 23.5V11.5H23.5Z"/><circle cx="32" cy="32" r="19.5"/></svg>';
+const SURAH_PLACE={
+  makkah:'<svg class="so-place" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4h15v16h-15ZM2.5 20h19M4.5 8h15M4.5 10.5h15M13 20v-6h3.5v6"/></svg>',
+  madinah:'<svg class="so-place" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v3M5.5 15c-1-5 3-7 6.5-9.5 3.5 2.5 7.5 4.5 6.5 9.5ZM5.5 15v5.5h13V15M9.5 20.5v-2a2.5 2.5 0 0 1 5 0v2"/></svg>'
+};
+function surahOpening(s){
+  const L=(bn,en,ar)=>LANG==='en'?en:LANG==='ar'?ar:bn;
+  const num=n=>LANG==='en'?String(n):String(n).replace(/\d/g,d=>(LANG==='ar'?'٠١٢٣٤٥٦٧٨٩':'০১২৩৪৫৬৭৮৯')[d]);
+  const makki=s.tag==='মক্কী', art=document.querySelector('.sky-bismillah svg');
+  const fact=(mark,label)=>`<li><span class="so-star">${SURAH_STAR}${mark}</span><span>${label}</span></li>`;
+  let basmala='';
+  if(s.n===9) basmala=`<p class="so-none">${L('এই সূরার শুরুতে বিসমিল্লাহ নেই','This surah does not open with the Bismillah','لا تُفتتح هذه السورة بالبسملة')}</p>`;
+  else if(s.n!==1) basmala=`<div class="so-basmala">${art?art.outerHTML:'<p class="arabic" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>'}${LANG==='ar'?'':`<p>${L('শুরু করছি আল্লাহর নামে যিনি পরম করুণাময়, অতি দয়ালু।','In the name of Allah, the Entirely Merciful, the Especially Merciful.','')}</p>`}</div>`;
+  return `
+    <div class="surah-open">
+      <div class="so-plate"><div class="so-in">
+        <div class="so-name" lang="ar" dir="rtl">${s.ar}</div>
+        ${LANG==='ar'?`<h3 class="so-sr">${s.ar}</h3>`:`<h3>${surahDisplayName(s)} <span>(${surahSecondaryName(s)})</span></h3>`}
+        <ul class="so-facts">
+          ${fact(`<b>${num(s.n)}</b>`,L('সূরা নম্বর','Surah number','رقم السورة'))}
+          ${fact(`<b${s.ayahs>99?' class="so-3"':''}>${num(s.ayahs)}</b>`,L('আয়াত সংখ্যা','Ayahs','عدد الآيات'))}
+          ${fact(makki?SURAH_PLACE.makkah:SURAH_PLACE.madinah,makki?L('মক্কী সূরা','Meccan','مكية'):L('মাদানী সূরা','Medinan','مدنية'))}
+        </ul>
+      </div></div>
+      ${basmala}
+    </div>`;
+}
 async function renderReader(){
   if(!pageOpen('quran',()=>window.renderReader())) return;
   const pane=document.getElementById('readerPane');
   const myToken=++readerToken;
   const surah=currentSurah;
   pane.innerHTML=`
-    <div class="reader-head">
-      <div>
-        <div class="eyebrow" style="margin-bottom:6px;">${t('type_quran')} ${surah.n} • ${LMap(I18N_SURAH_TAG,surah.tag)}</div>
-        <h3>${surahDisplayName(surah)} <span style="color:var(--text-faint);font-weight:400;font-size:1rem;">(${surahSecondaryName(surah)})</span></h3>
-      </div>
-    </div>
+    ${surahOpening(surah)}
     <div class="reader-loading" style="padding:40px 0;text-align:center;color:var(--text-faint);">
       ${t('quran_text_loading')}
     </div>`;
@@ -2855,16 +2886,7 @@ async function renderReader(){
   }
   if(myToken!==readerToken) return; // a newer surah was opened while this was loading
   pane.innerHTML=`
-    <div class="reader-head">
-      <div>
-        <div class="eyebrow" style="margin-bottom:6px;">${t('type_quran')} ${surah.n} • ${LMap(I18N_SURAH_TAG,surah.tag)}</div>
-        <h3>${surahDisplayName(surah)} <span style="color:var(--text-faint);font-weight:400;font-size:1rem;">(${surahSecondaryName(surah)})</span></h3>
-      </div>
-      <div class="progress-ring-wrap">
-        <span class="demo-tag" style="background:rgba(27,127,99,.18);color:var(--gold-300);border-color:rgba(27,127,99,.35);"><svg class='li-ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M5 13 10 18 19 7'/></svg> ${t('verified_source_tag')}</span>
-      </div>
-    </div>
-    <div class="section-sub" style="margin-bottom:20px;font-size:.82rem;">${t('quran_source_line')}</div>
+    ${surahOpening(surah)}
     ${ayahs.map(a=>{
       const id='q-'+surah.n+'-'+a.num;
       return `<div class="ayah-block" data-n="${a.num}">
@@ -2880,6 +2902,7 @@ async function renderReader(){
         </div>
       </div>`;
     }).join('')}
+    <p class="so-source">${t('quran_source_line')}</p>
   `;
 }
 let currentAyahAudio=null;
