@@ -2839,7 +2839,6 @@ function pageOpen(page,draw){
 }
 document.addEventListener('loi:page',e=>{ const draw=waitingDraws[e.detail]; if(draw){ delete waitingDraws[e.detail]; draw(); } });
 /* The opening of a surah: its name, number, ayah count and place of revelation, then the Bismillah. */
-const SURAH_STAR='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 40.5 11.5H52.5V23.5L61 32 52.5 40.5V52.5H40.5L32 61 23.5 52.5H11.5V40.5L3 32 11.5 23.5V11.5H23.5Z"/><circle cx="32" cy="32" r="19.5"/></svg>';
 const SURAH_PLACE={
   makkah:'<svg class="so-place" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4h15v16h-15ZM2.5 20h19M4.5 8h15M4.5 10.5h15M13 20v-6h3.5v6"/></svg>',
   madinah:'<svg class="so-place" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v3M5.5 15c-1-5 3-7 6.5-9.5 3.5 2.5 7.5 4.5 6.5 9.5ZM5.5 15v5.5h13V15M9.5 20.5v-2a2.5 2.5 0 0 1 5 0v2"/></svg>'
@@ -2848,21 +2847,18 @@ function surahOpening(s){
   const L=(bn,en,ar)=>LANG==='en'?en:LANG==='ar'?ar:bn;
   const num=n=>LANG==='en'?String(n):String(n).replace(/\d/g,d=>(LANG==='ar'?'٠١٢٣٤٥٦٧٨٩':'০১২৩৪৫৬৭৮৯')[d]);
   const makki=s.tag==='মক্কী', art=document.querySelector('.sky-bismillah svg');
-  const fact=(mark,label)=>`<li><span class="so-star">${SURAH_STAR}${mark}</span><span>${label}</span></li>`;
   let basmala='';
   if(s.n===9) basmala=`<p class="so-none">${L('এই সূরার শুরুতে বিসমিল্লাহ নেই','This surah does not open with the Bismillah','لا تُفتتح هذه السورة بالبسملة')}</p>`;
   else if(s.n!==1) basmala=`<div class="so-basmala">${art?art.outerHTML:'<p class="arabic" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>'}${LANG==='ar'?'':`<p>${L('শুরু করছি আল্লাহর নামে যিনি পরম করুণাময়, অতি দয়ালু।','In the name of Allah, the Entirely Merciful, the Especially Merciful.','')}</p>`}</div>`;
   return `
     <div class="surah-open">
-      <div class="so-plate"><div class="so-in">
-        <div class="so-name" lang="ar" dir="rtl">${s.ar}</div>
-        ${LANG==='ar'?`<h3 class="so-sr">${s.ar}</h3>`:`<h3>${surahDisplayName(s)} <span>(${surahSecondaryName(s)})</span></h3>`}
-        <ul class="so-facts">
-          ${fact(`<b>${num(s.n)}</b>`,L('সূরা নম্বর','Surah number','رقم السورة'))}
-          ${fact(`<b${s.ayahs>99?' class="so-3"':''}>${num(s.ayahs)}</b>`,L('আয়াত সংখ্যা','Ayahs','عدد الآيات'))}
-          ${fact(makki?SURAH_PLACE.makkah:SURAH_PLACE.madinah,makki?L('মক্কী সূরা','Meccan','مكية'):L('মাদানী সূরা','Medinan','مدنية'))}
-        </ul>
-      </div></div>
+      <div class="so-name" lang="ar" dir="rtl">${s.ar}</div>
+      ${LANG==='ar'?`<h3 class="so-sr">${s.ar}</h3>`:`<h3>${surahDisplayName(s)} <span>(${surahSecondaryName(s)})</span></h3>`}
+      <ul class="so-facts">
+        <li>${L('সূরা নম্বর','Surah','سورة رقم')} <b>${num(s.n)}</b></li>
+        <li>${L('আয়াত','Ayahs','الآيات')} <b>${num(s.ayahs)}</b></li>
+        <li>${makki?SURAH_PLACE.makkah:SURAH_PLACE.madinah}<b>${makki?L('মক্কী','Meccan','مكية'):L('মাদানী','Medinan','مدنية')}</b></li>
+      </ul>
       ${basmala}
     </div>`;
 }
